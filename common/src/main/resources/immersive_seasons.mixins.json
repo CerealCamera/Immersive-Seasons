@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "net.cerealcamera.immersive_seasons.mixin",
+  "plugin": "net.cerealcamera.immersive_seasons.MixinConfigPlugin",
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ChunkMapAccessor",
+    "MinecraftServerInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
