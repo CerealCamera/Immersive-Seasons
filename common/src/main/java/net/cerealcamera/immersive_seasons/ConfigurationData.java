@@ -34,6 +34,11 @@ public class ConfigurationData {
     public boolean recalculateLoadedChunks = false;
 
     /**
+     * Whether to generate snow under leaves when processing chunks.
+     */
+    public boolean snowUnderLeaves = true;
+
+    /**
      * Whether to only replace air, leaf litter, ice and Snow! Real Magic! compatible blocks.
      * (should have parity with the normal mode)
      */

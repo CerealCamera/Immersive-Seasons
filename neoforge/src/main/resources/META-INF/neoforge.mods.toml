@@ -42,5 +42,19 @@ versionRange = "[1,)"
 ordering = "NONE"
 side = "BOTH"
 
+[[dependencies.${id}]]
+modId = "snow"
+type = "optional"
+versionRange = "[1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "snowundertrees"
+type = "optional"
+versionRange = "[1,)"
+ordering = "NONE"
+side = "BOTH"
+
 [[mixins]]
 config = "immersive_seasons.mixins.json"

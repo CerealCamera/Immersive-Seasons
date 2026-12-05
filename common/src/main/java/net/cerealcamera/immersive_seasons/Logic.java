@@ -41,9 +41,10 @@ public class Logic {
                 BlockPos motionBlockingPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
                 Logic.checkAndUpdateBlock(level, motionBlockingPos);
 
-                // This lets us generate & melt snow under trees.
-                BlockPos noLeavesPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-                if (motionBlockingPos != noLeavesPos) Logic.checkAndUpdateBlock(level, noLeavesPos);
+                if (Configuration.data.snowUnderLeaves) {
+                    BlockPos noLeavesPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+                    if (motionBlockingPos != noLeavesPos) Logic.checkAndUpdateBlock(level, noLeavesPos);
+                }
             }
         }
     }
@@ -106,6 +107,8 @@ public class Logic {
                 } else if (coldEnoughToSnowInWinter(level, biome, topPos)) {
                     if ((topState.isAir() || topState.is(Blocks.LEAF_LITTER)) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && topWhitelisted) {
                         Utils.setBlock(level, topPos, Blocks.SNOW.defaultBlockState());
+                    } else if (blockState.is(Blocks.WATER) && blockWhitelisted) {
+                        Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
                     } else if (SNOW_REAL_MAGIC) {
                         if (!SnowRealMagicHook.replaceBlock(level, topPos, topState))
                             SnowRealMagicHook.replaceBlock(level, blockPos, blockState);

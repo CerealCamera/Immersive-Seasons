@@ -7,41 +7,98 @@ import net.minecraft.world.level.Level;
 import sereneseasons.api.season.Season;
 
 public class SeasonalLogic {
+    public static final int maxSeasonalTicks = 320000;
+    public static final int maxColdSeasonalTicks = 480000;
+
     private static SeasonalSavedData savedData;
 
     public static void init(Level level) {
         savedData = level.getServer().getDataStorage().computeIfAbsent(SeasonalSavedData.ID);
 
         if (level.getServer().getDataStorage().get(SeasonalSavedData.ID) == null) {
-            setApproximateSeasonalTicks(level);
+            SeasonalLogic.setSeasonalTicks(maxSeasonalTicks);
+            SeasonalLogic.setColdSeasonalTicks(maxColdSeasonalTicks);
         }
     }
 
     public static double getProcessChance(boolean cold) {
-        if (cold) return savedData.getColdSeasonalTicks() / 80000.0;
-        return savedData.getSeasonalTicks() / 10000.0;
+        if (cold) return (double) savedData.getColdSeasonalTicks() / maxColdSeasonalTicks;
+        return (double) savedData.getSeasonalTicks() / maxSeasonalTicks;
     }
 
     public static void incrementSeasonalTicks(ServerLevel level) {
         Season.SubSeason season = SereneSeasonsHook.getCurrentSubSeason(level);
 
-        // TODO: slower melting over time
-        int seasonalTicks = 0;
-        if (season.getSeason() != Season.WINTER)
-            seasonalTicks = 1;
-        else if (level.getWeatherData().isRaining())
-            seasonalTicks = 2;
+        savedData.setSeasonalTicks(savedData.getSeasonalTicks() + getSeasonalTicksIncrement(level, season));
+        savedData.setColdSeasonalTicks(savedData.getColdSeasonalTicks() + getColdSeasonalTicksIncrement(level, season));
+    }
 
-        int coldSeasonalTicks;
-        if (season.getSeason() == Season.WINTER || season == Season.SubSeason.LATE_AUTUMN || season == Season.SubSeason.EARLY_SPRING && level.getWeatherData().isRaining()) {
-            coldSeasonalTicks = 1;
-            if (season.getSeason() == Season.WINTER) coldSeasonalTicks = 16;
-        } else {
-            coldSeasonalTicks = 16;
+    private static int getSeasonalTicksIncrement(ServerLevel level, Season.SubSeason season) {
+        int seasonalTicks = 0;
+
+        //there must be a better way of doing this, but at least this works
+        if (season.getSeason() != Season.WINTER) {
+            if (savedData.getSeasonalTicks() > maxSeasonalTicks / 2) {
+                if (savedData.getSeasonalTicks() > maxSeasonalTicks / 4 * 3) {
+                    if (savedData.getSeasonalTicks() > maxSeasonalTicks / 8 * 7) {
+                        if (savedData.getSeasonalTicks() > maxSeasonalTicks / 16 * 13) {
+                            seasonalTicks = 1;
+                        } else {
+                            seasonalTicks = 4;
+                        }
+                    } else {
+                        seasonalTicks = 8;
+                    }
+                } else {
+                    seasonalTicks = 16;
+                }
+            } else {
+                seasonalTicks = 48;
+            }
+        } else if (level.getWeatherData().isRaining()) {
+            seasonalTicks = 64;
         }
 
-        savedData.setSeasonalTicks(savedData.getSeasonalTicks() + seasonalTicks);
-        savedData.setColdSeasonalTicks(savedData.getColdSeasonalTicks() + coldSeasonalTicks);
+        return seasonalTicks;
+    }
+
+    private static int getColdSeasonalTicksIncrement(ServerLevel level, Season.SubSeason season) {
+        int coldSeasonalTicks = 0;
+
+        if (!(season.getSeason() == Season.WINTER || season == Season.SubSeason.LATE_AUTUMN || season == Season.SubSeason.EARLY_SPRING)) {
+            if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 2) {
+                if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 4 * 3) {
+                    if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 8 * 7) {
+                        if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 16 * 13) {
+                            if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 32 * 30) {
+                                if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 48 * 46) {
+                                    coldSeasonalTicks = 1;
+                                } else {
+                                    coldSeasonalTicks = 2;
+                                }
+                            } else {
+                                coldSeasonalTicks = 3;
+                            }
+                        } else {
+                            coldSeasonalTicks = 6;
+                        }
+                    } else {
+                        coldSeasonalTicks = 15;
+                    }
+                } else {
+                    coldSeasonalTicks = 21;
+                }
+            } else {
+                coldSeasonalTicks = 60;
+            }
+        } else if (level.getWeatherData().isRaining()) {
+            coldSeasonalTicks = 48;
+
+            if (season.getSeason() == Season.WINTER)
+                coldSeasonalTicks *= 2;
+        }
+
+        return coldSeasonalTicks;
     }
 
     public static void setSeasonalTicks(int seasonalTicks) {
@@ -65,14 +122,14 @@ public class SeasonalLogic {
     public static void setApproximateSeasonalTicks(Level level) {
         Season.SubSeason season = SereneSeasonsHook.getCurrentSubSeason(level);
 
-        SeasonalLogic.setSeasonalTicks(season == Season.SubSeason.EARLY_SPRING || season == Season.SubSeason.EARLY_WINTER ? 4000 : 10000);
-        SeasonalLogic.setColdSeasonalTicks(season == Season.SubSeason.MID_SPRING || season == Season.SubSeason.LATE_AUTUMN ? 40000 : 80000);
+        SeasonalLogic.setSeasonalTicks(season == Season.SubSeason.EARLY_SPRING || season == Season.SubSeason.EARLY_WINTER ? maxSeasonalTicks / 2 : maxSeasonalTicks);
+        SeasonalLogic.setColdSeasonalTicks(season == Season.SubSeason.MID_SPRING || season == Season.SubSeason.LATE_AUTUMN ? maxColdSeasonalTicks / 2 : maxColdSeasonalTicks);
     }
 
     public static void flipSeasonalTicks(boolean cold) {
         if (cold)
-            savedData.setColdSeasonalTicks(80000 - savedData.getColdSeasonalTicks());
+            savedData.setColdSeasonalTicks(maxColdSeasonalTicks - savedData.getColdSeasonalTicks());
         else
-            savedData.setSeasonalTicks(10000 - savedData.getSeasonalTicks());
+            savedData.setSeasonalTicks(maxSeasonalTicks - savedData.getSeasonalTicks());
     }
 }

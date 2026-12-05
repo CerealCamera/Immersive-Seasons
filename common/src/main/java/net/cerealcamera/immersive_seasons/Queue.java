@@ -74,7 +74,7 @@ public class Queue {
 
         ChunkMapAccessor chunkMap = (ChunkMapAccessor) level.getChunkSource().chunkMap;
         for (ChunkHolder chunk : chunkMap.getVisibleChunkMap().values()) {
-            Queue.tryAdd(chunk.getPos(), false);
+            tryAdd(chunk.getPos(), false);
         }
     }
 }
