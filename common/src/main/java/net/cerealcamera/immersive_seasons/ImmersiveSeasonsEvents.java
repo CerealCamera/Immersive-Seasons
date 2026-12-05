@@ -11,18 +11,18 @@ public class ImmersiveSeasonsEvents {
     private static final boolean SERENE_SEASONS = ModHooks.sereneSeasonsLoaded();
 
     public static void onLevelLoad(ServerLevel level) {
+        Queue.clear();
         if (SERENE_SEASONS) {
             SeasonalLogic.init(level);
             DeferredQueue.resetValues();
             DeferredQueue.clear();
         }
-
-        Queue.clear();
     }
 
     public static void onLevelUnload(ServerLevel level) {
         Queue.clear();
-        DeferredQueue.clear();
+        if (SERENE_SEASONS)
+            DeferredQueue.clear();
     }
 
     public static void onChunkLoad(ServerLevel level, ChunkAccess chunk) {

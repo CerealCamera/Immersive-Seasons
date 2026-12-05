@@ -8,6 +8,7 @@ import net.minecraft.world.level.ChunkPos;
 import java.util.ArrayList;
 
 public class Queue {
+    private static final boolean SERENE_SEASONS = ModHooks.sereneSeasonsLoaded();
 
     /** Queue for chunks to be processed in the current tick. */
     private static final ArrayList<ChunkPos> currentTickChunks = new ArrayList<>();
@@ -66,8 +67,10 @@ public class Queue {
         if (!level.dimension().identifier().toString().equals("minecraft:overworld")) return;
 
         Queue.clear();
-        DeferredQueue.resetValues();
-        DeferredQueue.clear();
+        if (SERENE_SEASONS) {
+            DeferredQueue.resetValues();
+            DeferredQueue.clear();
+        }
 
         ChunkMapAccessor chunkMap = (ChunkMapAccessor) level.getChunkSource().chunkMap;
         for (ChunkHolder chunk : chunkMap.getVisibleChunkMap().values()) {

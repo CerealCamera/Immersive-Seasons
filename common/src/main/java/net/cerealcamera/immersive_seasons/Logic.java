@@ -204,7 +204,6 @@ public class Logic {
     }
 
     private static boolean coldEnoughToSnowInWinter(Level level, Biome biome, BlockPos pos) {
-        // TODO: figure out what checks are actually needed here
         return SereneSeasonsHook.coldEnoughToSnowInSeason(level, biome, pos, Season.SubSeason.MID_WINTER);
     }
 

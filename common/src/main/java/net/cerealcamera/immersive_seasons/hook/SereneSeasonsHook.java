@@ -55,10 +55,6 @@ public class SereneSeasonsHook {
         return SeasonHooks.getBiomeTemperatureInSeason(season, Holder.direct(biome), pos, level.getSeaLevel()) < 0.15F;
     }
 
-    public static Season getCurrentSeason(Level level) {
-        return SeasonHelper.getSeasonState(level).getSeason();
-    }
-
     public static Season.SubSeason getCurrentSubSeason(Level level) {
         return SeasonHelper.getSeasonState(level).getSubSeason();
     }

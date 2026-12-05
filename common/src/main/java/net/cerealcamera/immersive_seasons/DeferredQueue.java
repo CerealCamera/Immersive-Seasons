@@ -49,17 +49,17 @@ public class DeferredQueue {
         queue.add(chunkPos);
     }
 
-    /** Returns the size of the current-tick queue. */
+    /** Returns the size of the queue. */
     public static int size() {
         return queue.size();
     }
 
-    /** Returns true if the current-tick queue is empty. */
+    /** Returns true if the queue is empty. */
     public static boolean isEmpty() {
         return queue.isEmpty();
     }
 
-    /** Removes the element at the front of the current-tick queue and returns it. */
+    /** Removes the element at the front of the queue and returns it. */
     public static ChunkPos pop() {
         return queue.removeFirst();
     }
@@ -69,7 +69,7 @@ public class DeferredQueue {
         queue.remove(chunkPos);
     }
 
-    /** Clears all items in both the current-tick and next-tick queues. */
+    /** Clears all items in the queue. */
     public static void clear() {
         queue.clear();
     }
