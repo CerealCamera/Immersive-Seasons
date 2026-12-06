@@ -10,10 +10,10 @@ Immersive Seasons is a lightweight mod that adds global, dynamic snow coverage. 
 Features:
 
 - **Snow recalculation** upon chunk loading. No more winter chunks in the summer!
-- **Dynamic snow coverage** simulation. The global snow coverage adapts slowly to seasons. Just like vanilla, but global!
-- **Leaf litter removal** in the winter. No more out of place leaf litter in the winter!
+- **Global, dynamic snow coverage** simulation. Just like vanilla, but global!
+- **Leaf litter removal** in the winter. No more out-of-place leaf litter in the winter!
 - **Biome and block blacklists**. Configure it to your liking!
-- **Live updates** for chunks that are outside your simulation distance but inside your render distance. Seamless connectivity!
+- **Live updates** for chunks that are not simulated. Seamless connectivity!
 
 ### Compatibility
 
