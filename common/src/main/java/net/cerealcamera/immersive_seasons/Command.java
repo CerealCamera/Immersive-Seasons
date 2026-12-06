@@ -21,7 +21,7 @@ public class Command {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> command = LiteralArgumentBuilder.literal("snow");
+        LiteralArgumentBuilder<CommandSourceStack> command = LiteralArgumentBuilder.literal("is");
 
         // Recalculate
         LiteralArgumentBuilder<CommandSourceStack> recalculate = LiteralArgumentBuilder.literal("recalculate");
