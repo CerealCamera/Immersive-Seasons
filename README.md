@@ -26,7 +26,7 @@ The mod is not intended for use on its own. Whilst it will run by itself, it won
 
 ### What's next?
 
-Now that Immersive Seasons 3 is here, the mod won't receive any big updates in a couple of months. I do still have big plans for the future of Immersive Seasons.
+Now that Immersive Seasons 3 is here, the mod won't receive any big updates for a couple of months. I do still have big plans for the future of Immersive Seasons.
 
 ### Acknowledgements
 
