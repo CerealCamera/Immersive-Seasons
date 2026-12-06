@@ -1,6 +1,9 @@
 This mod is available on [Modrinth](https://modrinth.com/project/kuvkkZCQ) and [Curseforge](https://www.curseforge.com/minecraft/mc-mods/immersive-seasons)
 
+<div align="center">
 <img width="512" height="512" alt="Immersive Seasons Icon" src="common/src/main/resources/icon.png" />
+<h1>Immersive Seasons</h1>
+</div>
 
 Immersive Seasons is a lightweight mod that adds global, dynamic snow coverage. It is a fork of [Immersive Snow][6]. Intended for use with a season mod.
 
