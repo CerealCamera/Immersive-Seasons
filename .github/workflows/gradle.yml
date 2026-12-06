@@ -1,4 +1,4 @@
-name: Immersive Snow Reloaded Build Script
+name: Immersive Seasons Build Script
 
 on:
   push: {}
@@ -35,18 +35,18 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle4-
 
-      - name: Build Immersive Snow Reloaded
+      - name: Build Immersive Seasons
         run: |
           ./gradlew build
 
       - name: Upload Fabric Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: immersive-snow-reloaded-fabric-artifacts
+          name: immersive-seasons-fabric-artifacts
           path: 'fabric/build/libs/*.jar'
 
       - name: Upload NeoForge Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: immersive-snow-reloaded-neoforge-artifacts
+          name: immersive-seasons-neoforge-artifacts
           path: 'neoforge/build/libs/*.jar'
