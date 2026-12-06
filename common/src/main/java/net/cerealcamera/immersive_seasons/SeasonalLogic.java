@@ -62,7 +62,19 @@ public class SeasonalLogic {
                 seasonalTicks = 48;
             }
         } else if (level.getWeatherData().isRaining()) {
-            seasonalTicks = 64;
+            if (savedData.getSeasonalTicks() > maxSeasonalTicks / 8 * 3) {
+                if (savedData.getSeasonalTicks() > maxSeasonalTicks / 4 * 3) {
+                    if (savedData.getSeasonalTicks() > maxSeasonalTicks / 8 * 7) {
+                        seasonalTicks = 8;
+                    } else {
+                        seasonalTicks = 21;
+                    }
+                } else {
+                    seasonalTicks = 41;
+                }
+            } else {
+                seasonalTicks = 64;
+            }
         }
 
         return seasonalTicks;
