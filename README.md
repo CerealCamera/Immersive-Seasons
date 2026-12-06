@@ -1,31 +1,37 @@
-This mod is available on [Modrinth](https://modrinth.com/mod/immersive-snow-reloaded) and [Curseforge](https://www.curseforge.com/minecraft/mc-mods/immersive-snow-reloaded)
+This mod is available on [Modrinth](https://modrinth.com/project/kuvkkZCQ) and [Curseforge](https://www.curseforge.com/minecraft/mc-mods/immersive-seasons)
 
-<img width="512" height="512" alt="Immersive Snow (Reloaded) Icon" src="common/src/main/resources/icon.png" />
+<img width="512" height="512" alt="Immersive Seasons Icon" src="common/src/main/resources/icon.png" />
 
-# Immersive Snow (Reloaded)
-
-Immersive Snow (Reloaded) is a fork of [Immersive Snow][6] made to work with newer versions of Better Days by removing its Better Days integration (Better Days already has built-in Serene Seasons support on newer versions). Immersive Snow includes small tweaks that add to Minecraft's Winter theme. Intended for use with a season mod.
+Immersive Seasons is a lightweight mod that adds global, dynamic snow coverage. It is a fork of [Immersive Snow][6]. Intended for use with a season mod.
 
 Features:
 
 - **Snow recalculation** upon chunk loading. No more winter chunks in the summer!
+- **Dynamic snow coverage** simulation. The global snow coverage adapts slowly to seasons, just like in vanilla!
+- **Leaf litter removal** in the winter. No more out of place leaf litter in the winter!
+- **Biome and block blacklists**. Configure it to your liking!
 
 ### Compatibility
 
 The mod is not intended for use on its own. Whilst it will run by itself, it won't do much. The following mods are supported for integrations:
 
-- **Season Mods:** Snow will follow season temperature and recalculate in all chunks when the season changes.
+- **Season Mods:** Snow coverage adapts based on the current season.
   - [Serene Seasons (Fabric/Forge/NeoForge)][1]
-  - [Fabric Seasons (Fabric)][2]
-- Snow recalculation is also compatible with [Snow Real Magic][4], in that blocks like grass, flowers, fences, walls, etc. will be replaced with their snowy variant.
+- Snow recalculation is also compatible with [Snow! Real Magic! (Fabric/Forge/NeoForge)][2], in that blocks like grass, flowers, fences, walls, etc. will be replaced with their snowy variant.
+- Leaf litter removal is compatible with [Vanilla Backport (Fabric/Forge/NeoForge)][5], [Perfect Parity: Spring To Life Edition (Fabric)][6] and any other mod that adds leaf litter in the Minecraft namespace.
+
+### What's next?
+
+Now that Immersive Seasons 3 is here, the mod won't receive any big updates in a couple of months. I do still have big plans for the future of Immersive Seasons.
 
 ### Acknowledgements
 
-This mod is a fork of [Immersive Snow][6], which is a remake of Straywave's private mod BetterSereneSeasons, which was originally a 1.19.2 Forge remake
-of [Serene Tweaks][5].
+This mod is a fork of [Immersive Snow][4], which is a remake of Straywave's private mod BetterSereneSeasons, which was originally a 1.19.2 Forge remake
+of [Serene Tweaks][3].
 
 [1]: https://modrinth.com/mod/serene-seasons
-[2]: https://modrinth.com/mod/fabric-seasons
-[4]: https://modrinth.com/mod/snow-real-magic
-[5]: https://github.com/FIREdog5/SereneTweaks
-[6]: https://modrinth.com/mod/immersive-snow
+[2]: https://modrinth.com/mod/snow-real-magic
+[3]: https://github.com/FIREdog5/SereneTweaks
+[4]: https://modrinth.com/mod/immersive-snow
+[5]: https://modrinth.com/project/6xwxDTgf
+[6]: https://modrinth.com/project/vNcwrI3H
