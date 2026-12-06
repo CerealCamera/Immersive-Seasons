@@ -147,7 +147,7 @@ public class Logic {
                     return false;
                 } else if (SnowRealMagicHook.replaceBlock(level, blockPos, blockState) || SnowRealMagicHook.canMelt(blockState)) {
                     if (blockState.is(BlockTags.FENCES))
-                        snowUnderFence(level, blockPos);
+                        snowUnderFence(level, blockPos.below());
                     return false;
                 }
             }
@@ -167,7 +167,10 @@ public class Logic {
         while (!Blocks.SNOW.defaultBlockState().canSurvive(level, blockPos)) {
             blockPos = blockPos.below();
         }
-        checkAndUpdateBlock(level, blockPos);
+
+        if (level.getBlockState(blockPos).is(BlockTags.FENCES)) {
+            checkAndUpdateBlock(level, blockPos);
+        }
     }
 
     private static void melt(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState, boolean whitelisted) {
