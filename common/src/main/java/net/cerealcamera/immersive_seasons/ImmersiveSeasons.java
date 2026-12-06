@@ -1,6 +1,5 @@
 package net.cerealcamera.immersive_seasons;
 
-import net.cerealcamera.immersive_seasons.hook.SereneSeasonsHook;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -11,8 +10,5 @@ public class ImmersiveSeasons {
 
     public static void init() {
         Configuration.load();
-        if (ModHooks.sereneSeasonsLoaded()) {
-            SereneSeasonsHook.init();
-        }
     }
 }

@@ -41,7 +41,7 @@ public class ImmersiveSeasonsEvents {
         if (!level.dimension().identifier().toString().equals("minecraft:overworld")) return;
 
         if (SERENE_SEASONS) {
-            SeasonalLogic.incrementSeasonalTicks(level);
+            SeasonalLogic.tick(level);
             DeferredQueue.tick(level);
         }
 
@@ -77,7 +77,7 @@ public class ImmersiveSeasonsEvents {
     }
 
     public static void onSeasonChange(ServerLevel level, Season.SubSeason prevSeason, Season.SubSeason newSeason) {
-        if (!prevSeason.equals(SereneSeasonsHook.getPrevSeason(newSeason))) {
+        if (prevSeason != SereneSeasonsHook.getPrevSeason(newSeason)) {
             SeasonalLogic.setApproximateSeasonalTicksAndUpdate(level);
         } else if (newSeason == Season.SubSeason.EARLY_SPRING || newSeason == Season.SubSeason.EARLY_WINTER) {
             SeasonalLogic.flipSeasonalTicks(false);

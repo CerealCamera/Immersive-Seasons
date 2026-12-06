@@ -10,9 +10,11 @@ public class SeasonalLogic {
     public static final int maxColdSeasonalTicks = 480000;
 
     private static SeasonalSavedData savedData;
+    private static Season.SubSeason prevSeason;
 
     public static void init(ServerLevel level) {
         savedData = level.getServer().getDataStorage().computeIfAbsent(SeasonalSavedData.ID);
+        prevSeason = SereneSeasonsHook.getCurrentSubSeason(level);
 
         if (level.getServer().getDataStorage().get(SeasonalSavedData.ID) == null)
             setApproximateSeasonalTicksAndUpdate(level);
@@ -25,11 +27,16 @@ public class SeasonalLogic {
         return (double) savedData.getSeasonalTicks() / maxSeasonalTicks;
     }
 
-    public static void incrementSeasonalTicks(ServerLevel level) {
-        Season.SubSeason season = SereneSeasonsHook.getCurrentSubSeason(level);
+    public static void tick(ServerLevel level) {
+        Season.SubSeason currentSeason = SereneSeasonsHook.getCurrentSubSeason(level);
 
-        savedData.setSeasonalTicks(savedData.getSeasonalTicks() + getSeasonalTicksIncrement(level, season));
-        savedData.setColdSeasonalTicks(savedData.getColdSeasonalTicks() + getColdSeasonalTicksIncrement(level, season));
+        savedData.setSeasonalTicks(savedData.getSeasonalTicks() + getSeasonalTicksIncrement(level, currentSeason));
+        savedData.setColdSeasonalTicks(savedData.getColdSeasonalTicks() + getColdSeasonalTicksIncrement(level, currentSeason));
+
+        if (currentSeason != prevSeason) {
+            ImmersiveSeasonsEvents.onSeasonChange(level, prevSeason, currentSeason);
+            prevSeason = currentSeason;
+        }
     }
 
     private static int getSeasonalTicksIncrement(ServerLevel level, Season.SubSeason season) {
@@ -106,7 +113,19 @@ public class SeasonalLogic {
                     coldSeasonalTicks = 9;
                 }
             } else {
-                coldSeasonalTicks = 96;
+                if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 8 * 3) {
+                    if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 4 * 3) {
+                        if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 8 * 7) {
+                            coldSeasonalTicks = 12;
+                        } else {
+                            coldSeasonalTicks = 32;
+                        }
+                    } else {
+                        coldSeasonalTicks = 64;
+                    }
+                } else {
+                    coldSeasonalTicks = 96;
+                }
             }
         }
 

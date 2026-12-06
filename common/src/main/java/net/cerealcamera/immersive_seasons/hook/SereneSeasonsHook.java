@@ -1,14 +1,10 @@
 package net.cerealcamera.immersive_seasons.hook;
 
-import glitchcore.event.EventManager;
-import net.cerealcamera.immersive_seasons.ImmersiveSeasonsEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import sereneseasons.api.season.Season;
-import sereneseasons.api.season.SeasonChangedEvent;
 import sereneseasons.api.season.SeasonHelper;
 import sereneseasons.init.ModTags;
 import sereneseasons.season.SeasonHooks;
@@ -32,15 +28,6 @@ public class SereneSeasonsHook {
             case MID_WINTER -> Season.SubSeason.EARLY_WINTER;
             case LATE_WINTER -> Season.SubSeason.MID_WINTER;
         };
-    };
-
-    public static void init() {
-        EventManager.addListener((SeasonChangedEvent.Standard event) -> {
-            Level level = event.getLevel();
-            if (level.isClientSide() || !level.dimension().identifier().toString().equals("minecraft:overworld")) return;
-
-            ImmersiveSeasonsEvents.onSeasonChange((ServerLevel) level, event.getPrevSeason(), event.getNewSeason());
-        });
     }
 
     public static boolean shouldMelt(Level level, Biome biome, BlockPos pos) {
