@@ -6,6 +6,7 @@ import net.cerealcamera.immersive_seasons.hook.SnowRealMagicHook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -134,15 +135,19 @@ public class Logic {
 
     /** Returns true if no snowing nor freezing should happen. */
     private static boolean snowAndFreeze(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState, boolean whitelisted) {
-        if (biome.shouldSnow(level, topPos) && !topState.is(Blocks.SNOW) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && whitelisted) {
+        if (biome.shouldSnow(level, topPos) && !topState.is(Blocks.SNOW) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && whitelisted && !SNOW_REAL_MAGIC) {
             Utils.setBlock(level, topPos, Blocks.SNOW.defaultBlockState());
         } else if (biome.shouldFreeze(level, blockPos, false) && !blockState.is(Blocks.ICE) && whitelisted) {
             Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
-        } if (coldEnoughToSnow(level, biome, topPos)) {
+        }
+
+        if (coldEnoughToSnow(level, biome, topPos)) {
             if (SNOW_REAL_MAGIC) {
-                if (!topState.isAir()) {
-                    SnowRealMagicHook.replaceBlock(level, blockPos, topState);
-                } else if (SnowRealMagicHook.replaceBlock(level, blockPos, blockState)) {
+                if (SnowRealMagicHook.replaceBlock(level, topPos, topState)) {
+                    return false;
+                } else if (SnowRealMagicHook.replaceBlock(level, blockPos, blockState) || SnowRealMagicHook.canMelt(blockState)) {
+                    if (blockState.is(BlockTags.FENCES))
+                        snowUnderFence(level, blockPos);
                     return false;
                 }
             }
@@ -156,6 +161,13 @@ public class Logic {
             return false;
         }
         return true;
+    }
+
+    private static void snowUnderFence(ServerLevel level, BlockPos blockPos) {
+        while (!Blocks.SNOW.defaultBlockState().canSurvive(level, blockPos)) {
+            blockPos = blockPos.below();
+        }
+        checkAndUpdateBlock(level, blockPos);
     }
 
     private static void melt(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState, boolean whitelisted) {

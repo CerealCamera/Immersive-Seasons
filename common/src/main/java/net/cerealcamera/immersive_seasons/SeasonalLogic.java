@@ -3,7 +3,6 @@ package net.cerealcamera.immersive_seasons;
 import net.cerealcamera.immersive_seasons.hook.SereneSeasonsHook;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
 import sereneseasons.api.season.Season;
 
 public class SeasonalLogic {
@@ -12,13 +11,13 @@ public class SeasonalLogic {
 
     private static SeasonalSavedData savedData;
 
-    public static void init(Level level) {
+    public static void init(ServerLevel level) {
         savedData = level.getServer().getDataStorage().computeIfAbsent(SeasonalSavedData.ID);
 
-        if (level.getServer().getDataStorage().get(SeasonalSavedData.ID) == null) {
-            SeasonalLogic.setSeasonalTicks(maxSeasonalTicks);
-            SeasonalLogic.setColdSeasonalTicks(maxColdSeasonalTicks);
-        }
+        if (level.getServer().getDataStorage().get(SeasonalSavedData.ID) == null)
+            setApproximateSeasonalTicksAndUpdate(level);
+        else
+            Queue.addAll(level);
     }
 
     public static double getProcessChance(boolean cold) {
@@ -92,10 +91,23 @@ public class SeasonalLogic {
                 coldSeasonalTicks = 60;
             }
         } else if (level.getWeatherData().isRaining()) {
-            coldSeasonalTicks = 48;
-
-            if (season.getSeason() == Season.WINTER)
-                coldSeasonalTicks *= 2;
+            if (season.getSeason() != Season.WINTER) {
+                if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 8 * 3) {
+                    if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 4 * 3) {
+                        if (savedData.getColdSeasonalTicks() > maxColdSeasonalTicks / 8 * 7) {
+                            coldSeasonalTicks = 1;
+                        } else {
+                            coldSeasonalTicks = 3;
+                        }
+                    } else {
+                        coldSeasonalTicks = 6;
+                    }
+                } else {
+                    coldSeasonalTicks = 9;
+                }
+            } else {
+                coldSeasonalTicks = 96;
+            }
         }
 
         return coldSeasonalTicks;
@@ -119,11 +131,13 @@ public class SeasonalLogic {
                 || (getProcessChance(true) == 1.0 || getProcessChance(true) == 0.0) && lastColdProcessChance != getProcessChance(true);
     }
 
-    public static void setApproximateSeasonalTicks(Level level) {
+    public static void setApproximateSeasonalTicksAndUpdate(ServerLevel level) {
         Season.SubSeason season = SereneSeasonsHook.getCurrentSubSeason(level);
 
         SeasonalLogic.setSeasonalTicks(season == Season.SubSeason.EARLY_SPRING || season == Season.SubSeason.EARLY_WINTER ? maxSeasonalTicks / 2 : maxSeasonalTicks);
         SeasonalLogic.setColdSeasonalTicks(season == Season.SubSeason.MID_SPRING || season == Season.SubSeason.LATE_AUTUMN ? maxColdSeasonalTicks / 2 : maxColdSeasonalTicks);
+
+        Queue.addAll(level);
     }
 
     public static void flipSeasonalTicks(boolean cold) {

@@ -77,9 +77,8 @@ public class ImmersiveSeasonsEvents {
     }
 
     public static void onSeasonChange(ServerLevel level, Season.SubSeason prevSeason, Season.SubSeason newSeason) {
-        if (prevSeason != SereneSeasonsHook.getPrevSeason(newSeason)) {
-            SeasonalLogic.setApproximateSeasonalTicks(level);
-            Queue.addAll(level);
+        if (!prevSeason.equals(SereneSeasonsHook.getPrevSeason(newSeason))) {
+            SeasonalLogic.setApproximateSeasonalTicksAndUpdate(level);
         } else if (newSeason == Season.SubSeason.EARLY_SPRING || newSeason == Season.SubSeason.EARLY_WINTER) {
             SeasonalLogic.flipSeasonalTicks(false);
         } else if (newSeason == Season.SubSeason.MID_SPRING || newSeason == Season.SubSeason.LATE_AUTUMN) {
