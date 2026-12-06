@@ -45,35 +45,36 @@ public class ImmersiveSeasonsEvents {
             DeferredQueue.tick(level);
         }
 
-        if (!Queue.isEmpty()) {
-            for (int i = 0; i < Math.min(Queue.size(), Configuration.data.maxChunksToProcessPerTick); i++) {
-                ChunkPos chunkPos = Queue.pop();
-
-                // Check that not only the chunk is loaded, but its neighbors too. This is because, when sending block
-                // updates that cross a chunk boundary, it will block until that chunk is loaded, which will cause
-                // immense delay. The advantage of doing it all in a massive if-statement is that we immediately break if
-                // one of the chunks isn't loaded, instead of waiting to check them all.
-                if (!level.hasChunk(chunkPos.x(), chunkPos.z())
-                        || !level.hasChunk(chunkPos.x() - 1, chunkPos.z() - 1)
-                        || !level.hasChunk(chunkPos.x() + 1, chunkPos.z() - 1)
-                        || !level.hasChunk(chunkPos.x() - 1, chunkPos.z() + 1)
-                        || !level.hasChunk(chunkPos.x() + 1, chunkPos.z() + 1))
-                {
-                    Queue.add(chunkPos, false);
-                    i--;
-                    continue;
-                }
-
-                Logic.processChunk(level, chunkPos);
-
-                // Stop if there's no time left, and we've processed the minimum number of chunks.
-                if (!server.is$hasTimeRemaining() && i >= Configuration.data.minChunksToProcessPerTick) {
-                    break;
-                }
-            }
+        if (Queue.isEmpty()) {
+            Queue.shuffle();
+            return;
         }
 
-        Queue.shuffle();
+        for (int i = 0; i < Math.min(Queue.size(), Configuration.data.maxChunksToProcessPerTick); i++) {
+            ChunkPos chunkPos = Queue.pop();
+
+            // Check that not only the chunk is loaded, but its neighbors too. This is because, when sending block
+            // updates that cross a chunk boundary, it will block until that chunk is loaded, which will cause
+            // immense delay. The advantage of doing it all in a massive if-statement is that we immediately break if
+            // one of the chunks isn't loaded, instead of waiting to check them all.
+            if (!level.hasChunk(chunkPos.x(), chunkPos.z())
+                    || !level.hasChunk(chunkPos.x() - 1, chunkPos.z() - 1)
+                    || !level.hasChunk(chunkPos.x() + 1, chunkPos.z() - 1)
+                    || !level.hasChunk(chunkPos.x() - 1, chunkPos.z() + 1)
+                    || !level.hasChunk(chunkPos.x() + 1, chunkPos.z() + 1))
+            {
+                Queue.add(chunkPos, false);
+                i--;
+                continue;
+            }
+
+            Logic.processChunk(level, chunkPos);
+
+            // Stop if there's no time left, and we've processed the minimum number of chunks.
+            if (!server.is$hasTimeRemaining() && i >= Configuration.data.minChunksToProcessPerTick) {
+                break;
+            }
+        }
     }
 
     public static void onSeasonChange(ServerLevel level, Season.SubSeason prevSeason, Season.SubSeason newSeason) {

@@ -27,7 +27,7 @@ public class DeferredQueue {
 
         if (!isEmpty()) {
             for (int i = 0; i < Math.min(size(), Configuration.data.maxUnsimulatedChunksToUpdatePerTick); i++) {
-                Queue.tryAdd(pop(), true);
+                Queue.tryAdd(pop(), false);
             }
         }
     }
