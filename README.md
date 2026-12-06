@@ -32,9 +32,9 @@ Now that Immersive Seasons 3 is here, the mod won't receive any big updates in a
 This mod is a fork of [Immersive Snow][4], which is a remake of Straywave's private mod BetterSereneSeasons, which was originally a 1.19.2 Forge remake
 of [Serene Tweaks][3].
 
-[1]: https://modrinth.com/mod/serene-seasons
-[2]: https://modrinth.com/mod/snow-real-magic
+[1]: https://github.com/Glitchfiend/SereneSeasons
+[2]: https://github.com/Snownee/SnowRealMagic
 [3]: https://github.com/FIREdog5/SereneTweaks
-[4]: https://modrinth.com/mod/immersive-snow
-[5]: https://modrinth.com/project/6xwxDTgf
-[6]: https://modrinth.com/project/vNcwrI3H
+[4]: https://github.com/Straywave/ImmersiveSnow
+[5]: https://github.com/ItsBlackGear/VanillaBackport
+[6]: https://github.com/timelord1102/PerfectParity
