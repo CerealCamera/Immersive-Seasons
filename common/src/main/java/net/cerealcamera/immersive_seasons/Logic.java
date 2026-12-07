@@ -135,13 +135,11 @@ public class Logic {
 
     /** Returns true if no snowing nor freezing should happen. */
     private static boolean snowAndFreeze(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState, boolean whitelisted) {
-        if (biome.shouldSnow(level, topPos) && !topState.is(Blocks.SNOW) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && whitelisted && !SNOW_REAL_MAGIC) {
+        if (!SNOW_REAL_MAGIC && biome.shouldSnow(level, topPos) && !topState.is(Blocks.SNOW) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && whitelisted) {
             Utils.setBlock(level, topPos, Blocks.SNOW.defaultBlockState());
         } else if (biome.shouldFreeze(level, blockPos, false) && !blockState.is(Blocks.ICE) && whitelisted) {
             Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
-        }
-
-        if (coldEnoughToSnow(level, biome, topPos)) {
+        } else if (coldEnoughToSnow(level, biome, topPos)) {
             if (SNOW_REAL_MAGIC) {
                 if (SnowRealMagicHook.replaceBlock(level, topPos, topState)) {
                     return false;
