@@ -1,7 +1,5 @@
 package net.cerealcamera.immersive_seasons;
 
-import net.cerealcamera.immersive_seasons.mixin.ChunkMapAccessor;
-import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 
@@ -72,9 +70,8 @@ public class Queue {
             DeferredQueue.clear();
         }
 
-        ChunkMapAccessor chunkMap = (ChunkMapAccessor) level.getChunkSource().chunkMap;
-        for (ChunkHolder chunk : chunkMap.getVisibleChunkMap().values()) {
-            tryAdd(chunk.getPos(), false);
+        for (ChunkPos pos : ChunkMap.getChunks()) {
+            tryAdd(pos, false);
         }
     }
 }

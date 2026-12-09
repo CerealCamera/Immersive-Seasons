@@ -16,24 +16,34 @@ public class ImmersiveSeasonsEvents {
             SeasonalLogic.init(level);
             DeferredQueue.resetValues();
             DeferredQueue.clear();
+            ChunkMap.clear();
         }
     }
 
-    public static void onLevelUnload(ServerLevel level) {
+    public static void onLevelUnload() {
         Queue.clear();
-        if (SERENE_SEASONS)
-            DeferredQueue.clear();
+        DeferredQueue.clear();
+        ChunkMap.clear();
     }
 
     public static void onChunkLoad(ServerLevel level, ChunkAccess chunk) {
        if (!level.dimension().identifier().toString().equals("minecraft:overworld")) return;
-       Queue.tryAdd(chunk.getPos(), false);
+
+       ChunkPos pos = chunk.getPos();
+
+       Queue.tryAdd(pos, false);
+       if (SERENE_SEASONS)
+           ChunkMap.tryAdd(pos);
     }
 
     public static void onChunkUnload(ServerLevel level, ChunkAccess chunk) {
         if (!level.dimension().identifier().toString().equals("minecraft:overworld")) return;
-        Queue.remove(chunk.getPos());
-        DeferredQueue.remove(chunk.getPos());
+
+        ChunkPos pos = chunk.getPos();
+
+        Queue.remove(pos);
+        DeferredQueue.remove(pos);
+        ChunkMap.remove(pos);
     }
 
     public static void onWorldTick(ServerLevel level) {
@@ -71,19 +81,17 @@ public class ImmersiveSeasonsEvents {
             Logic.processChunk(level, chunkPos);
 
             // Stop if there's no time left, and we've processed the minimum number of chunks.
-            if (!server.is$hasTimeRemaining() && i >= Configuration.data.minChunksToProcessPerTick) {
+            if (!server.is$hasTimeRemaining() && i >= Configuration.data.minChunksToProcessPerTick)
                 break;
-            }
         }
     }
 
     public static void onSeasonChange(ServerLevel level, Season.SubSeason prevSeason, Season.SubSeason newSeason) {
-        if (prevSeason != SereneSeasonsHook.getPrevSeason(newSeason)) {
+        if (prevSeason != SereneSeasonsHook.getPrevSeason(newSeason))
             SeasonalLogic.setApproximateSeasonalTicksAndUpdate(level);
-        } else if (newSeason == Season.SubSeason.EARLY_SPRING || newSeason == Season.SubSeason.EARLY_WINTER) {
+        else if (newSeason == Season.SubSeason.EARLY_SPRING || newSeason == Season.SubSeason.EARLY_WINTER)
             SeasonalLogic.flipSeasonalTicks(false);
-        } else if (newSeason == Season.SubSeason.MID_SPRING || newSeason == Season.SubSeason.LATE_AUTUMN) {
+        else if (newSeason == Season.SubSeason.MID_SPRING || newSeason == Season.SubSeason.LATE_AUTUMN)
             SeasonalLogic.flipSeasonalTicks(true);
-        }
     }
 }
