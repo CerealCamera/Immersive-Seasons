@@ -1,0 +1,226 @@
+package net.cerealcamera.immersive_seasons;
+
+import net.cerealcamera.immersive_seasons.hook.SereneSeasonsHook;
+import net.cerealcamera.immersive_seasons.hook.SnowRealMagicHook;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IceBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import sereneseasons.api.season.Season;
+
+import java.util.ArrayList;
+import java.util.Set;
+
+public class Logic {
+    private static final boolean SERENE_SEASONS = ModHooks.sereneSeasonsLoaded();
+    private static final boolean SNOW_REAL_MAGIC = ModHooks.snowRealMagicLoaded();
+
+    private static final ArrayList<String> strictReplacementWhitelist = new ArrayList<>(Set.of("minecraft:air", "minecraft:water", "minecraft:ice", "minecraft:snow", "minecraft:leaf_litter"));
+
+    /**
+     * Iterates over all (X, Z) combinations within a chunk and runs snow recalculation logic on them.
+     *
+     * @param level The level in which to perform the snow recalculation.
+     * @param chunkPos The position of the chunk to recalculate.
+     */
+    public static void processChunk(ServerLevel level, ChunkPos chunkPos) {
+        for (int x = chunkPos.getMinBlockX(); x <= chunkPos.getMaxBlockX(); x++) {
+            for (int z = chunkPos.getMinBlockZ(); z <= chunkPos.getMaxBlockZ(); z++) {
+                BlockPos column = new BlockPos(x, 0, z);
+
+                BlockPos motionBlockingPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
+                Logic.checkAndUpdateBlock(level, motionBlockingPos);
+
+                if (Configuration.data.snowUnderLeaves) {
+                    BlockPos noLeavesPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+                    if (motionBlockingPos != noLeavesPos) Logic.checkAndUpdateBlock(level, noLeavesPos);
+                }
+            }
+        }
+    }
+
+    /**
+     * This is the core logic of the mod. This method is called for every (x, z) combination in a chunk when running a
+     * recalculation of the snow.
+     *
+     * @param level  The level in which to run the calculation.
+     * @param topPos The block position given as a result of [ServerLevel::getHeightmapPos].
+     */
+    public static void checkAndUpdateBlock(ServerLevel level, BlockPos topPos) {
+        if (isBiomeBlacklisted(level.getBiome(topPos).getRegisteredName())) return;
+
+        // Heightmaps always return the block they are looking for... plus one.
+        // `topPos` and `topState` are the position and state of the *non-collision block* above (air, snow, etc.)
+        // `blockPos` and `blockState` are the actual motion-blocking block (grass, ice, water, leaves, etc.)
+
+        BlockPos blockPos = topPos.below();
+
+        BlockState topState = level.getBlockState(topPos);
+        BlockState blockState = level.getBlockState(blockPos);
+
+        Biome biome = level.getBiome(topPos).value();
+
+        String topId = BuiltInRegistries.BLOCK.getKey(topState.getBlock()).toString();
+        String blockId = BuiltInRegistries.BLOCK.getKey(blockState.getBlock()).toString();
+
+        boolean whitelisted = isBlockWhitelisted(topId) && isBlockStrictWhitelisted(topId) && isBlockWhitelisted(blockId) && isBlockStrictWhitelisted(blockId);
+
+        if (SERENE_SEASONS) {
+            if (!SereneSeasonsHook.isSeasonal(level, topPos)) {
+                melt(level, biome, blockPos, topPos, blockState, topState, whitelisted);
+                return;
+            }
+
+            Season.SubSeason season = SereneSeasonsHook.getCurrentSubSeason(level);
+
+            if (Mth.randomBetween(level.getRandom(), 0, 1) < getProcessChanceForBiome(biome, topPos)) {
+                if (removeLeafLitter(level, biome, topPos, topId, whitelisted))
+                    if (snowAndFreeze(level, biome, blockPos, topPos, blockState, topState, whitelisted))
+                        melt(level, biome, blockPos, topPos, blockState, topState, whitelisted);
+            } else if (!biome.coldEnoughToSnow(topPos)) {
+                // TODO: faster freezing in some cases?
+                if (season.getSeason() == Season.WINTER
+                        || (SereneSeasonsHook.isColdBiome(biome, topPos)
+                        && (season == Season.SubSeason.LATE_AUTUMN || season == Season.SubSeason.EARLY_SPRING))) {
+                    if (blockState.is(Blocks.ICE) && whitelisted) {
+                        Utils.setBlock(level, blockPos, IceBlock.meltsInto());
+                        level.neighborChanged(blockPos, IceBlock.meltsInto().getBlock(), blockPos);
+                    } else if (!topState.isAir() && (topState.is(Blocks.SNOW) || topId.equals("minecraft:leaf_litter")) && whitelisted) {
+                        Utils.setBlock(level, topPos, Blocks.AIR.defaultBlockState());
+                    } else if (SNOW_REAL_MAGIC) {
+                        if (SnowRealMagicHook.canMelt(topState))
+                            SnowRealMagicHook.melt(level, topPos, topState);
+                        else if (SnowRealMagicHook.canMelt(blockState))
+                            SnowRealMagicHook.melt(level, blockPos, blockState);
+                    }
+                } else if (coldEnoughToSnowInWinter(biome, topPos)) {
+                    if ((topState.isAir() || topId.equals("minecraft:leaf_litter")) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && whitelisted) {
+                        Utils.setBlock(level, topPos, Blocks.SNOW.defaultBlockState());
+                    } else if (blockState.is(Blocks.WATER) && whitelisted) {
+                        Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
+                    } else if (SNOW_REAL_MAGIC) {
+                        if (!SnowRealMagicHook.replaceBlock(level, topPos, topState))
+                            SnowRealMagicHook.replaceBlock(level, blockPos, blockState);
+                    }
+                } else {
+                    melt(level, biome, blockPos, topPos, blockState, topState, whitelisted);
+                }
+            }
+        } else {
+            if (removeLeafLitter(level, biome, topPos, topId, whitelisted))
+                if (snowAndFreeze(level, biome, blockPos, topPos, blockState, topState, whitelisted))
+                    melt(level, biome, blockPos, topPos, blockState, topState, whitelisted);
+        }
+    }
+
+    /** Returns true if no blocks were processed. */
+    private static boolean removeLeafLitter(ServerLevel level, Biome biome, BlockPos blockPos, String blockId, boolean whitelisted) {
+        if (blockId.equals("minecraft:leaf_litter") && whitelisted && coldEnoughToSnow(level, biome, blockPos)) {
+            Utils.setBlock(level, blockPos, Blocks.SNOW.defaultBlockState());
+            return false;
+        }
+        return true;
+    }
+
+    /** Returns true if no snowing nor freezing should happen. */
+    private static boolean snowAndFreeze(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState, boolean whitelisted) {
+        if (!(SNOW_REAL_MAGIC && blockState.is(BlockTags.SLABS)) && biome.shouldSnow(level, topPos) && !topState.is(Blocks.SNOW) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && whitelisted) {
+            Utils.setBlock(level, topPos, Blocks.SNOW.defaultBlockState());
+        } else if (biome.shouldFreeze(level, blockPos, false) && !blockState.is(Blocks.ICE) && whitelisted) {
+            Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
+        } else if (coldEnoughToSnow(level, biome, topPos)) {
+            if (SNOW_REAL_MAGIC) {
+                if (!SnowRealMagicHook.replaceBlock(level, topPos, topState)) {
+                    if (SnowRealMagicHook.replaceBlock(level, blockPos, blockState) || SnowRealMagicHook.canMelt(blockState))
+                        if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS))
+                            processUnderFence(level, blockPos, false);
+                }
+            }
+            return false;
+        } else return true;
+        return false;
+    }
+
+    private static void processUnderFence(ServerLevel level, BlockPos blockPos, boolean melt) {
+        while (!Blocks.SNOW.defaultBlockState().canSurvive(level, blockPos)) {
+            blockPos = blockPos.below();
+            BlockState blockState = level.getBlockState(blockPos);
+
+            if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS)) {
+                if (melt) {
+                    if (SnowRealMagicHook.canMelt(blockState))
+                        SnowRealMagicHook.melt(level, blockPos, blockState);
+                } else {
+                    SnowRealMagicHook.replaceBlock(level, blockPos, blockState);
+                }
+            }
+        }
+    }
+
+    private static void melt(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState, boolean whitelisted) {
+        if (blockState.is(Blocks.ICE) && shouldMelt(level, biome, topPos) && whitelisted) {
+            Utils.setBlock(level, blockPos, IceBlock.meltsInto());
+            level.neighborChanged(blockPos, IceBlock.meltsInto().getBlock(), blockPos);
+        } else if (topState.is(Blocks.SNOW) && shouldMelt(level, biome, topPos) && whitelisted) {
+            Utils.setBlock(level, topPos, Blocks.AIR.defaultBlockState());
+        } else if (SNOW_REAL_MAGIC && shouldMelt(level, biome, topPos)) {
+            if (SnowRealMagicHook.canMelt(topState)) {
+                SnowRealMagicHook.melt(level, topPos, topState);
+            } else if (SnowRealMagicHook.canMelt(blockState)) {
+                SnowRealMagicHook.melt(level, blockPos, blockState);
+                if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS))
+                    processUnderFence(level, blockPos, true);
+            }
+        }
+    }
+
+    private static boolean isBiomeBlacklisted(String biomeId) {
+        if (Configuration.data.isBiomeBlacklist) return Configuration.data.biomeBlacklist.contains(biomeId);
+        return !Configuration.data.biomeBlacklist.contains(biomeId);
+    }
+
+    private static boolean isBlockWhitelisted(String blockId) {
+        if (Configuration.data.isBlockBlacklist) return !Configuration.data.blockBlacklist.contains(blockId);
+        return Configuration.data.blockBlacklist.contains(blockId);
+    }
+
+    private static boolean isBlockStrictWhitelisted(String blockId) {
+        return !Configuration.data.strictReplacement || strictReplacementWhitelist.contains(blockId);
+    }
+
+    private static boolean shouldMelt(Level level, Biome biome, BlockPos pos) {
+        // TODO: seems like light level 11 is one block too much for SRM, but works fine for vanilla?
+        if (level.getBrightness(LightLayer.BLOCK, pos) > 11) return true;
+        if (SERENE_SEASONS) {
+            if (SNOW_REAL_MAGIC) return SnowRealMagicHook.shouldMelt(level, pos);
+            return SereneSeasonsHook.shouldMelt(level, biome, pos);
+        }
+        return biome.warmEnoughToRain(pos);
+    }
+
+    private static boolean coldEnoughToSnow(Level level, Biome biome, BlockPos pos) {
+        if (level.getBrightness(LightLayer.BLOCK, pos) > 11) return false;
+        if (SERENE_SEASONS) {
+            if (SNOW_REAL_MAGIC) return SnowRealMagicHook.coldEnoughToSnow(level, pos);
+            return SereneSeasonsHook.coldEnoughToSnow(level, biome, pos);
+        }
+        return biome.coldEnoughToSnow(pos);
+    }
+
+    private static boolean coldEnoughToSnowInWinter(Biome biome, BlockPos pos) {
+        return SereneSeasonsHook.coldEnoughToSnowInSeason(biome, pos, Season.SubSeason.MID_WINTER);
+    }
+
+    public static double getProcessChanceForBiome(Biome biome, BlockPos blockPos) {
+        return SeasonalLogic.getProcessChance(SereneSeasonsHook.isColdBiome(biome, blockPos));
+    }
+}

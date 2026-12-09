@@ -51,4 +51,4 @@ ordering = "NONE"
 side = "BOTH"
 
 [[mixins]]
-config = "immersive_snow_reloaded.mixins.json"
+config = "immersive_seasons.mixins.json"

@@ -33,10 +33,14 @@ dependencies {
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 
-    modImplementation "maven.modrinth:fabric-seasons:${rootProject.fabric_seasons}"
+    modImplementation "maven.modrinth:serene-seasons:${rootProject.sereneseasons_fabric}"
+    modImplementation "maven.modrinth:glitchcore:${rootProject.glitchcore_fabric}"
+
     modImplementation "com.terraformersmc:modmenu:${rootProject.mod_menu_version}"
+
     modImplementation "maven.modrinth:snow-real-magic:${rootProject.snowrealmagic_fabric}"
     modImplementation "maven.modrinth:kiwi:${rootProject.kiwi_fabric}"
+
     modImplementation "maven.modrinth:vanillabackport:${rootProject.vanillabackport_fabric}"
     modImplementation "maven.modrinth:platform:${rootProject.platform_fabric}"
 }
