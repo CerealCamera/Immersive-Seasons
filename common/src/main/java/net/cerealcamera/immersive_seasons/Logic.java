@@ -135,7 +135,7 @@ public class Logic {
 
     /** Returns true if no snowing nor freezing should happen. */
     private static boolean snowAndFreeze(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState, boolean whitelisted) {
-        if (!SNOW_REAL_MAGIC && biome.shouldSnow(level, topPos) && !topState.is(Blocks.SNOW) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && whitelisted) {
+        if (!(SNOW_REAL_MAGIC && blockState.is(BlockTags.SLABS)) && biome.shouldSnow(level, topPos) && !topState.is(Blocks.SNOW) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && whitelisted) {
             Utils.setBlock(level, topPos, Blocks.SNOW.defaultBlockState());
         } else if (biome.shouldFreeze(level, blockPos, false) && !blockState.is(Blocks.ICE) && whitelisted) {
             Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
@@ -145,7 +145,7 @@ public class Logic {
                     return false;
                 } else if (SnowRealMagicHook.replaceBlock(level, blockPos, blockState) || SnowRealMagicHook.canMelt(blockState)) {
                     if (blockState.is(BlockTags.FENCES))
-                        snowUnderFence(level, blockPos.below());
+                        processUnderFence(level, blockPos, false);
                     return false;
                 }
             }
@@ -157,17 +157,23 @@ public class Logic {
                     SnowHook.replaceBlock(level, blockPos);
             }
             return false;
-        }
-        return true;
+        } else return true;
+        return false;
     }
 
-    private static void snowUnderFence(ServerLevel level, BlockPos blockPos) {
+    private static void processUnderFence(ServerLevel level, BlockPos blockPos, boolean melt) {
         while (!Blocks.SNOW.defaultBlockState().canSurvive(level, blockPos)) {
             blockPos = blockPos.below();
-        }
+            BlockState blockState = level.getBlockState(blockPos);
 
-        if (level.getBlockState(blockPos).is(BlockTags.FENCES)) {
-            checkAndUpdateBlock(level, blockPos);
+            if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS)) {
+                if (melt) {
+                    if (SnowRealMagicHook.canMelt(blockState))
+                        SnowRealMagicHook.melt(level, blockPos, blockState);
+                } else {
+                    SnowRealMagicHook.replaceBlock(level, blockPos, blockState);
+                }
+            }
         }
     }
 
@@ -178,10 +184,13 @@ public class Logic {
         } else if (topState.is(Blocks.SNOW) && shouldMelt(level, biome, topPos) && whitelisted) {
             Utils.setBlock(level, topPos, Blocks.AIR.defaultBlockState());
         } else if (SNOW_REAL_MAGIC && shouldMelt(level, biome, topPos)) {
-            if (SnowRealMagicHook.canMelt(topState))
+            if (SnowRealMagicHook.canMelt(topState)) {
                 SnowRealMagicHook.melt(level, topPos, topState);
-            else if (SnowRealMagicHook.canMelt(blockState))
+            } else if (SnowRealMagicHook.canMelt(blockState)) {
                 SnowRealMagicHook.melt(level, blockPos, blockState);
+                if (blockState.is(BlockTags.FENCES))
+                    processUnderFence(level, blockPos, true);
+            }
         }
     }
 
