@@ -144,7 +144,7 @@ public class Logic {
                 if (SnowRealMagicHook.replaceBlock(level, topPos, topState)) {
                     return false;
                 } else if (SnowRealMagicHook.replaceBlock(level, blockPos, blockState) || SnowRealMagicHook.canMelt(blockState)) {
-                    if (blockState.is(BlockTags.FENCES))
+                    if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS))
                         processUnderFence(level, blockPos, false);
                     return false;
                 }
@@ -188,7 +188,7 @@ public class Logic {
                 SnowRealMagicHook.melt(level, topPos, topState);
             } else if (SnowRealMagicHook.canMelt(blockState)) {
                 SnowRealMagicHook.melt(level, blockPos, blockState);
-                if (blockState.is(BlockTags.FENCES))
+                if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS))
                     processUnderFence(level, blockPos, true);
             }
         }
