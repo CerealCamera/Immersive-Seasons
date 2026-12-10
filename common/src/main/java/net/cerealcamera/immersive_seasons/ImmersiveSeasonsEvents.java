@@ -16,24 +16,34 @@ public class ImmersiveSeasonsEvents {
             SeasonalLogic.init(level);
             DeferredQueue.resetValues();
             DeferredQueue.clear();
+            ChunkMap.clear();
         }
     }
 
     public static void onLevelUnload() {
         Queue.clear();
-        if (SERENE_SEASONS)
-            DeferredQueue.clear();
+        DeferredQueue.clear();
+        ChunkMap.clear();
     }
 
     public static void onChunkLoad(ServerLevel level, ChunkAccess chunk) {
         if (!level.dimension().location().toString().equals("minecraft:overworld")) return;
-        Queue.tryAdd(chunk.getPos(), false);
+
+        ChunkPos pos = chunk.getPos();
+
+        Queue.tryAdd(pos, false);
+        if (SERENE_SEASONS)
+            ChunkMap.tryAdd(pos);
     }
 
     public static void onChunkUnload(ServerLevel level, ChunkAccess chunk) {
         if (!level.dimension().location().toString().equals("minecraft:overworld")) return;
-        Queue.remove(chunk.getPos());
-        DeferredQueue.remove(chunk.getPos());
+
+        ChunkPos pos = chunk.getPos();
+
+        Queue.remove(pos);
+        DeferredQueue.remove(pos);
+        ChunkMap.remove(pos);
     }
 
     public static void onWorldTick(ServerLevel level) {

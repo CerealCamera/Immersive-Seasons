@@ -1,7 +1,5 @@
 package net.cerealcamera.immersive_seasons;
 
-import net.cerealcamera.immersive_seasons.mixin.ChunkMapInvoker;
-import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 
@@ -17,10 +15,9 @@ public class DeferredQueue {
 
     public static void tick(ServerLevel level) {
         if (SeasonalLogic.shouldRecalculate(lastProcessChance, lastColdProcessChance)) {
-            ChunkMapInvoker chunkMap = (ChunkMapInvoker) level.getChunkSource().chunkMap;
-            for (ChunkHolder chunkHolder : chunkMap.is$getChunks()) {
-                if (!level.isPositionEntityTicking(chunkHolder.getPos().getWorldPosition()) || Configuration.data.recalculateLoadedChunks)
-                    DeferredQueue.tryAdd(chunkHolder.getPos());
+            for (ChunkPos pos : ChunkMap.getChunks()) {
+                if (!level.isPositionEntityTicking(pos.getWorldPosition()) || Configuration.data.recalculateLoadedChunks)
+                    DeferredQueue.tryAdd(pos);
             }
             resetValues();
         }
