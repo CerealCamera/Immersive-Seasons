@@ -16,7 +16,7 @@ public class DeferredQueue {
     public static void tick(ServerLevel level) {
         if (SeasonalLogic.shouldRecalculate(lastProcessChance, lastColdProcessChance)) {
             for (ChunkPos pos : ChunkMap.getChunks()) {
-                if (!level.isPositionEntityTicking(pos.getWorldPosition()) || Configuration.data.recalculateLoadedChunks)
+                if ((!level.isPositionEntityTicking(pos.getWorldPosition()) || !level.getChunkSource().chunkMap.getDistanceManager().hasPlayersNearby(pos.toLong())) || Configuration.data.recalculateLoadedChunks)
                     DeferredQueue.tryAdd(pos);
             }
             resetValues();
