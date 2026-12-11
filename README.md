@@ -4,7 +4,7 @@ This mod is available on [Modrinth](https://modrinth.com/mod/kuvkkZCQ) and [Curs
 
 # Immersive Snow (Reloaded)
 
-Immersive Snow (Reloaded) is a fork of [Immersive Snow][6] made to work with newer versions of Better Days by removing it's Better Days integration. Immersive Snow includes small tweaks that add to Minecraft's Winter theme. Intended for use with a season mod.
+Immersive Snow (Reloaded) is a fork of [Immersive Snow][4] made to work with newer versions of Better Days by removing it's Better Days integration. Immersive Snow includes small tweaks that add to Minecraft's Winter theme. Intended for use with a season mod.
 
 Features:
 
