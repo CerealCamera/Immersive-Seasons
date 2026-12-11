@@ -5,7 +5,7 @@ This mod is available on [Modrinth](https://modrinth.com/project/kuvkkZCQ) and [
 <h1>Immersive Seasons</h1>
 </div>
 
-Immersive Seasons (formerly Immersive Snow Reloaded) is a lightweight mod that adds global, dynamic snow coverage. It is a fork of [Immersive Snow][6]. Intended for use with a season mod.
+Immersive Seasons (formerly Immersive Snow Reloaded) is a lightweight mod that adds global, dynamic snow coverage. It is a fork of [Immersive Snow][4]. Intended for use with a season mod.
 
 Features:
 
