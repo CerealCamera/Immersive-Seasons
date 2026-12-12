@@ -11,13 +11,15 @@ public class ImmersiveSeasonsEvents {
     private static final boolean SERENE_SEASONS = ModHooks.sereneSeasonsLoaded();
 
     public static void onLevelLoad(ServerLevel level) {
-        Queue.clear();
         if (SERENE_SEASONS) {
             SeasonalLogic.init(level);
             DeferredQueue.resetValues();
             DeferredQueue.clear();
-            ChunkMap.clear();
         }
+
+        // After SeasonalLogic has initialized to avoid NPE
+        ChunkMap.init(level);
+        Queue.addAll(level);
     }
 
     public static void onLevelUnload() {
@@ -32,8 +34,7 @@ public class ImmersiveSeasonsEvents {
         ChunkPos pos = chunk.getPos();
 
         Queue.tryAdd(pos, false);
-        if (SERENE_SEASONS)
-            ChunkMap.tryAdd(pos);
+        ChunkMap.tryAdd(pos);
     }
 
     public static void onChunkUnload(ServerLevel level, ChunkAccess chunk) {
@@ -89,7 +90,8 @@ public class ImmersiveSeasonsEvents {
 
     public static void onSeasonChange(ServerLevel level, Season.SubSeason prevSeason, Season.SubSeason newSeason) {
         if (prevSeason != SereneSeasonsHook.getPrevSeason(newSeason)) {
-            SeasonalLogic.setApproximateSeasonalTicksAndUpdate(level);
+            SeasonalLogic.setApproximateSeasonalTicks(level);
+            Queue.addAll(level);
         } else if (newSeason == Season.SubSeason.EARLY_SPRING || newSeason == Season.SubSeason.EARLY_WINTER) {
             SeasonalLogic.flipSeasonalTicks(false);
         } else if (newSeason == Season.SubSeason.MID_SPRING || newSeason == Season.SubSeason.LATE_AUTUMN) {
