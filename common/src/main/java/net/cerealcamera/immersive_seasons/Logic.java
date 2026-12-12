@@ -73,40 +73,41 @@ public class Logic {
         String blockId = BuiltInRegistries.BLOCK.getKey(blockState.getBlock()).toString();
 
         boolean whitelisted = isBlockWhitelisted(topId) && isBlockStrictWhitelisted(topId) && isBlockWhitelisted(blockId) && isBlockStrictWhitelisted(blockId);
+        if (!whitelisted) return;
 
         if (SERENE_SEASONS) {
             if (!SereneSeasonsHook.isSeasonal(level, topPos)) {
-                melt(level, biome, blockPos, topPos, blockState, topState, whitelisted);
+                melt(level, biome, blockPos, topPos, blockState, topState);
                 return;
             }
 
             Season.SubSeason season = SereneSeasonsHook.getCurrentSubSeason(level);
 
             if (Mth.randomBetween(level.getRandom(), 0, 1) < getProcessChanceForBiome(biome, topPos)) {
-                if (removeLeafLitter(level, biome, topPos, topId, whitelisted))
-                    if (snowAndFreeze(level, biome, blockPos, topPos, blockState, topState, whitelisted))
-                        melt(level, biome, blockPos, topPos, blockState, topState, whitelisted);
+                if (removeLeafLitter(level, biome, topPos, topId))
+                    if (snowAndFreeze(level, biome, blockPos, topPos, blockState, topState))
+                        melt(level, biome, blockPos, topPos, blockState, topState);
             } else if (!biome.coldEnoughToSnow(topPos)) {
                 // TODO: faster freezing in some cases?
                 if (season.getSeason() == Season.WINTER
                         || (SereneSeasonsHook.isColdBiome(biome, topPos)
                         && (season == Season.SubSeason.LATE_AUTUMN || season == Season.SubSeason.EARLY_SPRING)))
-                    forceSnowAndFreeze(level, blockPos, blockState, topPos, topState, topId, whitelisted);
+                    forceMelt(level, blockPos, blockState, topPos, topState, topId);
                 else if (coldEnoughToSnowInWinter(biome, topPos))
-                    forceMelt(level, blockPos, blockState, topPos, topState, topId, whitelisted);
+                    forceSnowAndFreeze(level, blockPos, blockState, topPos, topState, topId);
                 else
-                    melt(level, biome, blockPos, topPos, blockState, topState, whitelisted);
+                    melt(level, biome, blockPos, topPos, blockState, topState);
             }
         } else {
-            if (removeLeafLitter(level, biome, topPos, topId, whitelisted))
-                if (snowAndFreeze(level, biome, blockPos, topPos, blockState, topState, whitelisted))
-                    melt(level, biome, blockPos, topPos, blockState, topState, whitelisted);
+            if (removeLeafLitter(level, biome, topPos, topId))
+                if (snowAndFreeze(level, biome, blockPos, topPos, blockState, topState))
+                    melt(level, biome, blockPos, topPos, blockState, topState);
         }
     }
 
     /** Returns true if no blocks were processed. */
-    private static boolean removeLeafLitter(ServerLevel level, Biome biome, BlockPos blockPos, String blockId, boolean whitelisted) {
-        if (blockId.equals("minecraft:leaf_litter") && whitelisted && coldEnoughToSnow(level, biome, blockPos)) {
+    private static boolean removeLeafLitter(ServerLevel level, Biome biome, BlockPos blockPos, String blockId) {
+        if (blockId.equals("minecraft:leaf_litter") && coldEnoughToSnow(level, biome, blockPos)) {
             Utils.setBlock(level, blockPos, Blocks.SNOW.defaultBlockState());
             return false;
         }
@@ -114,35 +115,33 @@ public class Logic {
     }
 
     /** Returns true if no snowing nor freezing should happen. */
-    private static boolean snowAndFreeze(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState, boolean whitelisted) {
-        if (!(SNOW_REAL_MAGIC && blockState.is(BlockTags.SLABS)) && biome.shouldSnow(level, topPos) && !topState.is(Blocks.SNOW) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && whitelisted) {
+    private static boolean snowAndFreeze(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState) {
+        if (!(SNOW_REAL_MAGIC && blockState.is(BlockTags.SLABS)) && biome.shouldSnow(level, topPos) && !topState.is(Blocks.SNOW) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos)) {
             Utils.setBlock(level, topPos, Blocks.SNOW.defaultBlockState());
-        } else if (biome.shouldFreeze(level, blockPos, false) && !blockState.is(Blocks.ICE) && whitelisted) {
+        } else if (biome.shouldFreeze(level, blockPos, false) && !blockState.is(Blocks.ICE)) {
             Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
         } else if (coldEnoughToSnow(level, biome, topPos)) {
-            if (SNOW_REAL_MAGIC) {
-                if (!SnowRealMagicHook.replaceBlock(level, topPos, topState)) {
-                    if (SnowRealMagicHook.replaceBlock(level, blockPos, blockState) || SnowRealMagicHook.canMelt(blockState))
-                        if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS))
-                            processUnderFence(level, blockPos, false);
-                }
-            }
+            tryCustomSnow(level, blockPos, blockState, topPos, topState);
             return false;
         } else return true;
         return false;
     }
 
-    private static void forceSnowAndFreeze(ServerLevel level, BlockPos blockPos, BlockState blockState, BlockPos topPos, BlockState topState, String topId, boolean whitelisted) {
-        if (blockState.is(Blocks.ICE) && whitelisted) {
-            Utils.setBlock(level, blockPos, IceBlock.meltsInto());
-            level.neighborChanged(blockPos, IceBlock.meltsInto().getBlock(), blockPos);
-        } else if (!topState.isAir() && (topState.is(Blocks.SNOW) || topId.equals("minecraft:leaf_litter")) && whitelisted) {
-            Utils.setBlock(level, topPos, Blocks.AIR.defaultBlockState());
-        } else if (SNOW_REAL_MAGIC) {
-            if (SnowRealMagicHook.canMelt(topState))
-                SnowRealMagicHook.melt(level, topPos, topState);
-            else if (SnowRealMagicHook.canMelt(blockState))
-                SnowRealMagicHook.melt(level, blockPos, blockState);
+    private static void forceSnowAndFreeze(ServerLevel level, BlockPos blockPos, BlockState blockState, BlockPos topPos, BlockState topState, String topId) {
+        if ((topState.isAir() || topId.equals("minecraft:leaf_litter")) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos))
+            Utils.setBlock(level, topPos, Blocks.SNOW.defaultBlockState());
+        else if (blockState.is(Blocks.WATER))
+            Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
+        else if (SNOW_REAL_MAGIC)
+            tryCustomSnow(level, blockPos, blockState, topPos, topState);
+    }
+
+    private static void tryCustomSnow(ServerLevel level, BlockPos blockPos, BlockState blockState, BlockPos topPos, BlockState topState) {
+        if (SNOW_REAL_MAGIC) {
+            if (!SnowRealMagicHook.replaceBlock(level, topPos, topState))
+                if (SnowRealMagicHook.replaceBlock(level, blockPos, blockState) || SnowRealMagicHook.canMelt(blockState))
+                    if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS))
+                        processUnderFence(level, blockPos, false);
         }
     }
 
@@ -162,13 +161,30 @@ public class Logic {
         }
     }
 
-    private static void melt(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState, boolean whitelisted) {
-        if (blockState.is(Blocks.ICE) && shouldMelt(level, biome, topPos) && whitelisted) {
+    private static void melt(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState) {
+        if (blockState.is(Blocks.ICE) && shouldMelt(level, biome, topPos)) {
             Utils.setBlock(level, blockPos, IceBlock.meltsInto());
             level.neighborChanged(blockPos, IceBlock.meltsInto().getBlock(), blockPos);
-        } else if (topState.is(Blocks.SNOW) && shouldMelt(level, biome, topPos) && whitelisted) {
+        } else if (topState.is(Blocks.SNOW) && shouldMelt(level, biome, topPos)) {
             Utils.setBlock(level, topPos, Blocks.AIR.defaultBlockState());
-        } else if (SNOW_REAL_MAGIC && shouldMelt(level, biome, topPos)) {
+        } else if (shouldMelt(level, biome, topPos)) {
+            tryCustomMelt(level, blockPos, blockState, topPos, topState);
+        }
+    }
+
+    private static void forceMelt(ServerLevel level, BlockPos blockPos, BlockState blockState, BlockPos topPos, BlockState topState, String topId) {
+        if (blockState.is(Blocks.ICE)) {
+            Utils.setBlock(level, blockPos, IceBlock.meltsInto());
+            level.neighborChanged(blockPos, IceBlock.meltsInto().getBlock(), blockPos);
+        } else if (!topState.isAir() && (topState.is(Blocks.SNOW) || topId.equals("minecraft:leaf_litter"))) {
+            Utils.setBlock(level, topPos, Blocks.AIR.defaultBlockState());
+        } else if (SNOW_REAL_MAGIC) {
+            tryCustomMelt(level, blockPos, blockState, topPos, topState);
+        }
+    }
+
+    private static void tryCustomMelt(ServerLevel level, BlockPos blockPos, BlockState blockState, BlockPos topPos, BlockState topState) {
+        if (SNOW_REAL_MAGIC) {
             if (SnowRealMagicHook.canMelt(topState)) {
                 SnowRealMagicHook.melt(level, topPos, topState);
             } else if (SnowRealMagicHook.canMelt(blockState)) {
@@ -176,17 +192,6 @@ public class Logic {
                 if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS))
                     processUnderFence(level, blockPos, true);
             }
-        }
-    }
-
-    private static void forceMelt(ServerLevel level, BlockPos blockPos, BlockState blockState, BlockPos topPos, BlockState topState, String topId, boolean whitelisted) {
-        if ((topState.isAir() || topId.equals("minecraft:leaf_litter")) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos) && whitelisted) {
-            Utils.setBlock(level, topPos, Blocks.SNOW.defaultBlockState());
-        } else if (blockState.is(Blocks.WATER) && whitelisted) {
-            Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
-        } else if (SNOW_REAL_MAGIC) {
-            if (!SnowRealMagicHook.replaceBlock(level, topPos, topState))
-                SnowRealMagicHook.replaceBlock(level, blockPos, blockState);
         }
     }
 
