@@ -30,7 +30,6 @@
   "recommends": {
     "snowrealmagic": "*",
     "sereneseasons": "*",
-    "seasons": "*",
     "vanillabackport": "*",
     "perfectparity": "*"
   }
