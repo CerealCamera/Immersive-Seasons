@@ -23,6 +23,7 @@ The mod is not intended for use on its own. Whilst it will run by itself, it won
   - [Serene Seasons (Fabric/Forge/NeoForge)][1]
 - Snow recalculation is also compatible with [Snow! Real Magic! (Fabric/Forge/NeoForge)][2], in that blocks like grass, flowers, fences, walls, etc. will be replaced with their snowy variant.
 - Leaf litter removal is compatible with [Vanilla Backport (Fabric/Forge/NeoForge)][5], [Perfect Parity: Spring To Life Edition (Fabric)][6] and any other mod that adds leaf litter in the Minecraft namespace.
+- [Create: Steam 'n' Rails][7]: Check out [Immersive Seasons: Create Compat][8]!
 
 ### What's next?
 
@@ -39,3 +40,5 @@ of [Serene Tweaks][3].
 [4]: https://github.com/Straywave/ImmersiveSnow
 [5]: https://github.com/ItsBlackGear/VanillaBackport
 [6]: https://github.com/timelord1102/PerfectParity
+[7]: https://github.com/Porters-of-Railways/Railway-1.21.1
+[8]: https://github.com/CerealCamera/Immersive-Seasons-Create
