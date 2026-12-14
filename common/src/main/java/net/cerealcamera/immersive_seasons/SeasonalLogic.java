@@ -3,6 +3,7 @@ package net.cerealcamera.immersive_seasons;
 import net.cerealcamera.immersive_seasons.hook.SereneSeasonsHook;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import sereneseasons.api.season.Season;
 
 public class SeasonalLogic {
@@ -13,13 +14,15 @@ public class SeasonalLogic {
     private static Season.SubSeason prevSeason;
 
     public static void init(ServerLevel level) {
-        savedData = level.getServer().getDataStorage().computeIfAbsent(SeasonalSavedData.ID);
+        SavedDataStorage storage = level.getServer().getDataStorage();
+
+        boolean savedDataExists  = storage.get(SeasonalSavedData.ID) != null;
+
+        savedData = storage.computeIfAbsent(SeasonalSavedData.ID);
         prevSeason = SereneSeasonsHook.getCurrentSubSeason(level);
 
-        if (level.getServer().getDataStorage().get(SeasonalSavedData.ID) == null)
-            setApproximateSeasonalTicksAndUpdate(level);
-        else
-            Queue.addAll(level);
+        if (!savedDataExists)
+            setApproximateSeasonalTicks(level);
     }
 
     public static double getProcessChance(boolean cold) {
@@ -162,13 +165,11 @@ public class SeasonalLogic {
                 || (getProcessChance(true) == 1.0 || getProcessChance(true) == 0.0) && lastColdProcessChance != getProcessChance(true);
     }
 
-    public static void setApproximateSeasonalTicksAndUpdate(ServerLevel level) {
+    public static void setApproximateSeasonalTicks(ServerLevel level) {
         Season.SubSeason season = SereneSeasonsHook.getCurrentSubSeason(level);
 
-        SeasonalLogic.setSeasonalTicks(season == Season.SubSeason.EARLY_SPRING || season == Season.SubSeason.EARLY_WINTER ? maxSeasonalTicks / 2 : maxSeasonalTicks);
-        SeasonalLogic.setColdSeasonalTicks(season == Season.SubSeason.MID_SPRING || season == Season.SubSeason.LATE_AUTUMN ? maxColdSeasonalTicks / 2 : maxColdSeasonalTicks);
-
-        Queue.addAll(level);
+        setSeasonalTicks(season == Season.SubSeason.EARLY_SPRING || season == Season.SubSeason.EARLY_WINTER ? maxSeasonalTicks / 2 : maxSeasonalTicks);
+        setColdSeasonalTicks(season == Season.SubSeason.MID_SPRING || season == Season.SubSeason.LATE_AUTUMN ? maxColdSeasonalTicks / 2 : maxColdSeasonalTicks);
     }
 
     public static void flipSeasonalTicks(boolean cold) {
