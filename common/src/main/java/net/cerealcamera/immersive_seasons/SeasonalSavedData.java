@@ -3,7 +3,6 @@ package net.cerealcamera.immersive_seasons;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
@@ -37,12 +36,12 @@ public class SeasonalSavedData extends SavedData {
     }
 
     public void setSeasonalTicks(int seasonalTicks) {
-        this.seasonalTicks = Mth.clamp(seasonalTicks, 0, SeasonalLogic.maxSeasonalTicks);
+        this.seasonalTicks = Math.clamp(seasonalTicks, 0, SeasonalLogic.maxSeasonalTicks);
         setDirty();
     }
 
     public void setColdSeasonalTicks(int coldSeasonalTicks) {
-        this.coldSeasonalTicks = Mth.clamp(coldSeasonalTicks, 0, SeasonalLogic.maxColdSeasonalTicks);
+        this.coldSeasonalTicks = Math.clamp(coldSeasonalTicks, 0, SeasonalLogic.maxColdSeasonalTicks);
         setDirty();
     }
 }
