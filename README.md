@@ -25,6 +25,30 @@ The mod is not intended for use on its own. Whilst it will run by itself, it won
 - Leaf litter removal is compatible with [Vanilla Backport (Fabric/Forge/NeoForge)][5], [Perfect Parity: Spring To Life Edition (Fabric)][6] and any other mod that adds leaf litter in the Minecraft namespace.
 - [Create: Steam 'n' Rails][7]: Check out [Immersive Seasons: Create Compat][8]!
 
+<details>
+<summary>Commands</summary>
+
+Immersive Seasons includes the following commands:
+
+- `/is recalculate`: Adds the chunk you're standing in to the queue.
+- `/is recalculate all`: Adds all loaded chunks into the queue.
+- `/is forget`: Clears the queue.
+- `/is heightmaps`: Gives you information about the heightmap of the column you're standing in.
+- `/is reload`: Reloads the config.
+
+</details>
+
+<details>
+<summary>Configuration</summary>
+
+The config file in Immersive Seasons 3+ should have the following options:
+
+- `minChunksToProcessPerTick`: The minimum amount of chunks to process per tick.
+- `maxChunksToProcessPerTck`: The maximum amount of chunks to process per tick.
+- `maxUnsimulatedChunksToUpdatePerTick`: The maximum amount of unsimulated chunks to update per tick.
+
+</details>
+
 ### What's next?
 
 Now that Immersive Seasons 3 is here, the mod won't receive any big updates for a couple of months. I do still have big plans for the future of Immersive Seasons.
