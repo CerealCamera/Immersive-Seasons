@@ -11,7 +11,7 @@ authors = "${author}"
 description = '''${description}'''
 displayURL = "${websiteUrl}"
 updateJSONURL = "${forgeUpdateUrl}"
-logoFile = "icon.png"
+logoFile = "logo.png"
 itemIcon = "minecraft:snowball"
 displayTest = "IGNORE_SERVER_VERSION"
 
