@@ -7,7 +7,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'immersive_snow_reloaded'
+rootProject.name = 'Immersive-Seasons'
 
 include 'common'
 include 'fabric'
