@@ -1,11 +1,11 @@
 This mod is available on [Modrinth](https://modrinth.com/project/kuvkkZCQ) and [Curseforge](https://www.curseforge.com/minecraft/mc-mods/immersive-seasons)
 
 <div align="center">
-<img width="512" height="512" alt="Immersive Seasons Icon" src="common/src/main/resources/icon.png" />
+<img width="512" height="512" alt="Immersive Seasons Icon" src="fabric/src/main/resources/icon.png" />
 <h1>Immersive Seasons</h1>
 </div>
 
-Immersive Seasons (formerly Immersive Snow Reloaded) is a lightweight mod that adds global, dynamic snow coverage. It is a fork of [Immersive Snow][4]. Intended for use with a season mod.
+Immersive Seasons (formerly Immersive Snow Reloaded) is a lightweight mod that adds global snow coverage. Unlike other similar mods, Immersive Seasons uses a **completely dynamic** snow coverage system, resulting in a **gradual transition**. It is a fork of [Immersive Snow][4]. Intended for use with a season mod.
 
 Features:
 
@@ -23,6 +23,31 @@ The mod is not intended for use on its own. Whilst it will run by itself, it won
   - [Serene Seasons (Fabric/Forge/NeoForge)][1]
 - Snow recalculation is also compatible with [Snow! Real Magic! (Fabric/Forge/NeoForge)][2], in that blocks like grass, flowers, fences, walls, etc. will be replaced with their snowy variant.
 - Leaf litter removal is compatible with [Vanilla Backport (Fabric/Forge/NeoForge)][5], [Perfect Parity: Spring To Life Edition (Fabric)][6] and any other mod that adds leaf litter in the Minecraft namespace.
+- [Create: Steam 'n' Rails][7]: Check out [Immersive Seasons: Create Compat][8]!
+
+<details>
+<summary>Commands</summary>
+
+Immersive Seasons includes the following commands:
+
+- `/is recalculate`: Adds the chunk you're standing in to the queue.
+- `/is recalculate all`: Adds all loaded chunks into the queue.
+- `/is forget`: Clears the queue.
+- `/is heightmaps`: Gives you information about the heightmap of the column you're standing in.
+- `/is reload`: Reloads the config.
+
+</details>
+
+<details>
+<summary>Configuration</summary>
+
+The config file in Immersive Seasons 3+ should have the following options:
+
+- `minChunksToProcessPerTick`: The minimum amount of chunks to process per tick.
+- `maxChunksToProcessPerTck`: The maximum amount of chunks to process per tick.
+- `maxUnsimulatedChunksToUpdatePerTick`: The maximum amount of unsimulated chunks to update per tick.
+
+</details>
 
 ### What's next?
 
@@ -39,3 +64,5 @@ of [Serene Tweaks][3].
 [4]: https://github.com/Straywave/ImmersiveSnow
 [5]: https://github.com/ItsBlackGear/VanillaBackport
 [6]: https://github.com/timelord1102/PerfectParity
+[7]: https://github.com/Porters-of-Railways/Railway-1.21.1
+[8]: https://github.com/CerealCamera/Immersive-Seasons-Create
