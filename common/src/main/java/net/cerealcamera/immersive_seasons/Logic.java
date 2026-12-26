@@ -123,7 +123,6 @@ public class Logic {
             Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
         } else if (coldEnoughToSnow(level, biome, topPos)) {
             tryCustomSnow(level, blockPos, blockState, topPos, topState);
-            return false;
         } else return true;
         return false;
     }
