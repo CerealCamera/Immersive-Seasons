@@ -31,7 +31,7 @@ public class SeasonalLogic {
         savedData.setColdSeasonalTicks(savedData.getColdSeasonalTicks() + getColdSeasonalTicksIncrement(level, currentSeason));
 
         if (prevSeason == null) {
-            prevSeason = SereneSeasonsHook.getCurrentSubSeason(level);
+            prevSeason = currentSeason;
         } else if (currentSeason != prevSeason) {
             ImmersiveSeasonsEvents.onSeasonChange(level, prevSeason, currentSeason);
             prevSeason = currentSeason;
