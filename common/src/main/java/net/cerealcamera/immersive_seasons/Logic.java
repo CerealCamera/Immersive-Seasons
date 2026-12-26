@@ -12,7 +12,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import sereneseasons.api.season.Season;
@@ -163,8 +162,8 @@ public class Logic {
 
     private static void melt(ServerLevel level, Biome biome, BlockPos blockPos, BlockPos topPos, BlockState blockState, BlockState topState) {
         if (blockState.is(Blocks.ICE) && shouldMelt(level, biome, topPos)) {
-            Utils.setBlock(level, blockPos, IceBlock.meltsInto());
-            level.neighborChanged(blockPos, IceBlock.meltsInto().getBlock(), blockPos);
+            Utils.setBlock(level, blockPos, Blocks.WATER.defaultBlockState());
+            level.neighborChanged(blockPos, Blocks.WATER, blockPos);
         } else if (topState.is(Blocks.SNOW) && shouldMelt(level, biome, topPos)) {
             Utils.setBlock(level, topPos, Blocks.AIR.defaultBlockState());
         } else if (shouldMelt(level, biome, topPos)) {
@@ -174,8 +173,8 @@ public class Logic {
 
     private static void forceMelt(ServerLevel level, BlockPos blockPos, BlockState blockState, BlockPos topPos, BlockState topState, String topId) {
         if (blockState.is(Blocks.ICE)) {
-            Utils.setBlock(level, blockPos, IceBlock.meltsInto());
-            level.neighborChanged(blockPos, IceBlock.meltsInto().getBlock(), blockPos);
+            Utils.setBlock(level, blockPos, Blocks.WATER.defaultBlockState());
+            level.neighborChanged(blockPos, Blocks.WATER, blockPos);
         } else if (!topState.isAir() && (topState.is(Blocks.SNOW) || topId.equals("minecraft:leaf_litter"))) {
             Utils.setBlock(level, topPos, Blocks.AIR.defaultBlockState());
         } else if (SNOW_REAL_MAGIC) {

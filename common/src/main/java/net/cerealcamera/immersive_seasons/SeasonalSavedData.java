@@ -1,11 +1,14 @@
 package net.cerealcamera.immersive_seasons;
 
+import net.cerealcamera.immersive_seasons.hook.SereneSeasonsHook;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
+import sereneseasons.api.season.Season;
 
 public class SeasonalSavedData extends SavedData {
     private static final String DATA_NAME = "seasonal_data";
@@ -19,8 +22,10 @@ public class SeasonalSavedData extends SavedData {
 
     public SeasonalSavedData() {}
 
-    public static SeasonalSavedData create() {
-        return new SeasonalSavedData();
+    public static SeasonalSavedData create(ServerLevel level) {
+        SeasonalSavedData savedData = new SeasonalSavedData();
+        savedData.approximateSeasonalTicks(level);
+        return savedData;
     }
 
     public static SeasonalSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -60,16 +65,22 @@ public class SeasonalSavedData extends SavedData {
         }
     }
 
-    public static SeasonalSavedData get(MinecraftServer server, boolean safe) {
-        DimensionDataStorage storage = server.overworld().getDataStorage();
+    public void approximateSeasonalTicks(ServerLevel level) {
+        Season.SubSeason season = SereneSeasonsHook.getCurrentSubSeason(level);
+
+        this.setSeasonalTicks(season == Season.SubSeason.EARLY_SPRING || season == Season.SubSeason.EARLY_WINTER ? SeasonalLogic.maxSeasonalTicks / 2 : SeasonalLogic.maxSeasonalTicks);
+        this.setColdSeasonalTicks(season == Season.SubSeason.MID_SPRING || season == Season.SubSeason.LATE_AUTUMN ? SeasonalLogic.maxColdSeasonalTicks / 2 : SeasonalLogic.maxColdSeasonalTicks);
+    }
+
+    public static SeasonalSavedData get(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        DimensionDataStorage storage = level.getDataStorage();
         SavedData.Factory<SeasonalSavedData> factory = new SavedData.Factory<>(
-                SeasonalSavedData::create,
+                () -> create(level),
                 SeasonalSavedData::load,
                 null
         );
 
-        if (safe)
-            return storage.computeIfAbsent(factory, DATA_NAME);
-        return storage.get(factory, DATA_NAME);
+        return storage.computeIfAbsent(factory, DATA_NAME);
     }
 }
