@@ -46,6 +46,12 @@ The config file in Immersive Seasons 3+ should have the following options:
 - `minChunksToProcessPerTick`: The minimum amount of chunks to process per tick.
 - `maxChunksToProcessPerTck`: The maximum amount of chunks to process per tick.
 - `maxUnsimulatedChunksToUpdatePerTick`: The maximum amount of unsimulated chunks to update per tick.
+- `unsimulatedChunkUpdateThreshold`: The minimum change in snow coverage ranging from `0.0` to `1.0` needed to update unsimulated chunks. Lower values result in smoother transitions.
+- `recalculateLoadedChunks`: Whether to recalculate simulated chunks in the same way as unsimulated chunks.
+- `snowUnderLeaves`: Whether to place snow under leaves.
+- `strictReplacement`: Whether to only process air, snow, ice, water and SRM/Snow compatible blocks. (does not work as intended in 3.0.3+ currently)
+- `biomeBlacklist`: A blacklist/whitelist of biomes.
+- `blockBlacklist`: A blacklist/whitelist of blocks.
 
 </details>
 
