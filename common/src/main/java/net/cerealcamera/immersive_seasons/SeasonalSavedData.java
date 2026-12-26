@@ -36,8 +36,8 @@ public class SeasonalSavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putInt("seasonalTicks", seasonalTicks);
-        tag.putInt("coldSeasonalTicks", coldSeasonalTicks);
+        tag.putInt("seasonalTicks", this.seasonalTicks);
+        tag.putInt("coldSeasonalTicks", this.coldSeasonalTicks);
         return tag;
     }
 
@@ -51,7 +51,7 @@ public class SeasonalSavedData extends SavedData {
 
     public void setSeasonalTicks(int seasonalTicks) {
         int finalSeasonalTicks = Mth.clamp(seasonalTicks, 0, SeasonalLogic.maxSeasonalTicks);
-        if (finalSeasonalTicks != this.coldSeasonalTicks) {
+        if (finalSeasonalTicks != this.seasonalTicks) {
             this.seasonalTicks = finalSeasonalTicks;
             setDirty();
         }

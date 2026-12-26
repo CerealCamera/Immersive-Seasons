@@ -17,7 +17,6 @@ public class SeasonalLogic {
         MinecraftServer server = level.getServer();
 
         savedData = SeasonalSavedData.get(server);
-        prevSeason = SereneSeasonsHook.getCurrentSubSeason(level);
     }
 
     public static double getProcessChance(boolean cold) {
@@ -32,7 +31,7 @@ public class SeasonalLogic {
         savedData.setColdSeasonalTicks(savedData.getColdSeasonalTicks() + getColdSeasonalTicksIncrement(level, currentSeason));
 
         if (prevSeason == null) {
-            prevSeason = SereneSeasonsHook.getCurrentSubSeason(level);
+            prevSeason = currentSeason;
         } else if (currentSeason != prevSeason) {
             ImmersiveSeasonsEvents.onSeasonChange(level, prevSeason, currentSeason);
             prevSeason = currentSeason;
