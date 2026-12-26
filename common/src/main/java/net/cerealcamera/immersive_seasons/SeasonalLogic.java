@@ -17,9 +17,7 @@ public class SeasonalLogic {
         SavedDataStorage storage = level.getServer().getDataStorage();
 
         boolean savedDataExists  = storage.get(SeasonalSavedData.ID) != null;
-
         savedData = storage.computeIfAbsent(SeasonalSavedData.ID);
-        prevSeason = SereneSeasonsHook.getCurrentSubSeason(level);
 
         if (!savedDataExists)
             setApproximateSeasonalTicks(level);
@@ -36,7 +34,9 @@ public class SeasonalLogic {
         savedData.setSeasonalTicks(savedData.getSeasonalTicks() + getSeasonalTicksIncrement(level, currentSeason));
         savedData.setColdSeasonalTicks(savedData.getColdSeasonalTicks() + getColdSeasonalTicksIncrement(level, currentSeason));
 
-        if (currentSeason != prevSeason) {
+        if (prevSeason == null) {
+            prevSeason = currentSeason;
+        } else if (currentSeason != prevSeason) {
             ImmersiveSeasonsEvents.onSeasonChange(level, prevSeason, currentSeason);
             prevSeason = currentSeason;
         }

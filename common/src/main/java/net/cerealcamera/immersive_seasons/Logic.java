@@ -131,7 +131,7 @@ public class Logic {
     private static void forceSnowAndFreeze(ServerLevel level, BlockPos blockPos, BlockState blockState, BlockPos topPos, BlockState topState, String topId) {
         if ((topState.isAir() || topId.equals("minecraft:leaf_litter")) && Blocks.SNOW.defaultBlockState().canSurvive(level, topPos))
             Utils.setBlock(level, topPos, Blocks.SNOW.defaultBlockState());
-        else if (blockState.is(Blocks.WATER))
+        else if (blockState.is(Blocks.WATER) && blockState.getFluidState().isSource())
             Utils.setBlock(level, blockPos, Blocks.ICE.defaultBlockState());
         else if (SNOW_REAL_MAGIC)
             tryCustomSnow(level, blockPos, blockState, topPos, topState);
