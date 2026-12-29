@@ -3,7 +3,6 @@ package net.cerealcamera.immersive_seasons;
 import net.cerealcamera.immersive_seasons.hook.SereneSeasonsHook;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -72,8 +71,7 @@ public class SeasonalSavedData extends SavedData {
         this.setColdSeasonalTicks(season == Season.SubSeason.MID_SPRING || season == Season.SubSeason.LATE_AUTUMN ? SeasonalLogic.maxColdSeasonalTicks / 2 : SeasonalLogic.maxColdSeasonalTicks);
     }
 
-    public static SeasonalSavedData get(MinecraftServer server) {
-        ServerLevel level = server.overworld();
+    public static SeasonalSavedData get(ServerLevel level) {
         DimensionDataStorage storage = level.getDataStorage();
         SavedData.Factory<SeasonalSavedData> factory = new SavedData.Factory<>(
                 () -> create(level),

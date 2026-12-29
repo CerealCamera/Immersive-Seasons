@@ -8,66 +8,57 @@ import java.util.ArrayList;
 public class DeferredQueue {
 
     /** Queue for chunks to be processed in the current tick. */
-    private static final ArrayList<ChunkPos> queue = new ArrayList<>();
+    private final ArrayList<ChunkPos> queue = new ArrayList<>();
 
-    private static double lastProcessChance;
-    private static double lastColdProcessChance;
+    private double lastProcessChance;
+    private double lastColdProcessChance;
 
-    public static void tick(ServerLevel level) {
-        if (SeasonalLogic.shouldRecalculate(lastProcessChance, lastColdProcessChance)) {
-            for (ChunkPos pos : ChunkMap.getChunks()) {
-                if ((!level.isPositionEntityTicking(pos.getWorldPosition()) || level.getChunkSource().chunkMap.getPlayersCloseForSpawning(pos).isEmpty()) || Configuration.data.recalculateLoadedChunks)
-                    DeferredQueue.tryAdd(pos);
-            }
-            resetValues();
-        }
-
-        if (!isEmpty()) {
-            for (int i = 0; i < Math.min(size(), Configuration.data.maxUnsimulatedChunksToUpdatePerTick); i++) {
-                Queue.tryAdd(pop(), false);
-            }
-        }
+    public DeferredQueue(SeasonalLogic seasonalLogic) {
+        this.resetValues(seasonalLogic);
     }
 
-    public static void resetValues() {
-        lastProcessChance = SeasonalLogic.getProcessChance(false);
-        lastColdProcessChance = SeasonalLogic.getProcessChance(true);
+    public Queue tick(ServerLevel level, SeasonalLogic seasonalLogic, ChunkMap chunkMap, Queue queue) {
+        if (seasonalLogic.shouldRecalculate(lastProcessChance, lastColdProcessChance)) {
+            for (ChunkPos pos : chunkMap.getChunks()) {
+                if ((!level.isPositionEntityTicking(pos.getWorldPosition()) || level.getChunkSource().chunkMap.getPlayersCloseForSpawning(pos).isEmpty()) || Configuration.data.recalculateLoadedChunks)
+                    this.tryAdd(pos);
+            }
+            this.resetValues(seasonalLogic);
+        }
+
+        if (!this.queue.isEmpty()) {
+            for (int i = 0; i < Math.min(this.queue.size(), Configuration.data.maxUnsimulatedChunksToUpdatePerTick); i++) {
+                queue.tryAdd(this.pop(), false);
+            }
+        }
+
+        return queue;
+    }
+
+    public void resetValues(SeasonalLogic seasonalLogic) {
+        lastProcessChance = seasonalLogic.getProcessChance(false);
+        lastColdProcessChance = seasonalLogic.getProcessChance(true);
     }
 
     /** Adds a chunk to the queue if it isn't in it already. */
-    public static void tryAdd(ChunkPos chunkPos) {
+    private void tryAdd(ChunkPos chunkPos) {
         if (!queue.contains(chunkPos)) {
-            add(chunkPos);
+            this.queue.add(chunkPos);
         }
     }
 
-    /** Immediately adds an entry to the queue. */
-    public static void add(ChunkPos chunkPos) {
-        queue.add(chunkPos);
-    }
-
-    /** Returns the size of the queue. */
-    public static int size() {
-        return queue.size();
-    }
-
-    /** Returns true if the queue is empty. */
-    public static boolean isEmpty() {
-        return queue.isEmpty();
-    }
-
     /** Removes the element at the front of the queue and returns it. */
-    public static ChunkPos pop() {
-        return queue.removeFirst();
+    private ChunkPos pop() {
+        return this.queue.removeFirst();
     }
 
     /** Removes a specific chunk from the queue. */
-    public static void remove(ChunkPos chunkPos) {
-        queue.remove(chunkPos);
+    public void remove(ChunkPos chunkPos) {
+        this.queue.remove(chunkPos);
     }
 
     /** Clears all items in the queue. */
-    public static void clear() {
-        queue.clear();
+    public void clear() {
+        this.queue.clear();
     }
 }

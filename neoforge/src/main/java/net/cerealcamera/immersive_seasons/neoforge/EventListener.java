@@ -25,7 +25,7 @@ public class EventListener {
     public static void onLevelUnload(LevelEvent.Unload event) {
         LevelAccessor level = event.getLevel();
         if (level.isClientSide()) return;
-        ImmersiveSeasonsEvents.onLevelUnload();
+        ImmersiveSeasonsEvents.onLevelUnload((ServerLevel) event.getLevel());
     }
 
     @SubscribeEvent

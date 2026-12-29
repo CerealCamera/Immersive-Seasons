@@ -6,6 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import sereneseasons.api.season.Season;
 import sereneseasons.api.season.SeasonHelper;
+import sereneseasons.init.ModConfig;
 import sereneseasons.init.ModTags;
 import sereneseasons.season.SeasonHooks;
 
@@ -53,5 +54,9 @@ public class SereneSeasonsHook {
     public static boolean isSeasonal(Level level, BlockPos pos) {
         Holder<Biome> biome = level.getBiome(pos);
         return !biome.is(ModTags.Biomes.BLACKLISTED_BIOMES) && !biome.is(ModTags.Biomes.TROPICAL_BIOMES);
+    }
+
+    public static boolean isDimensionWhitelisted(Level level) {
+        return ModConfig.seasons.isDimensionWhitelisted(level.dimension());
     }
 }

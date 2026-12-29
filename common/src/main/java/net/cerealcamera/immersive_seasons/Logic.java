@@ -82,7 +82,7 @@ public class Logic {
 
             Season.SubSeason season = SereneSeasonsHook.getCurrentSubSeason(level);
 
-            if (Mth.randomBetween(level.getRandom(), 0, 1) < getProcessChanceForBiome(biome, topPos)) {
+            if (Mth.randomBetween(level.getRandom(), 0, 1) < getProcessChanceForBiome(level, biome, topPos)) {
                 if (removeLeafLitter(level, biome, topPos, topId))
                     if (snowAndFreeze(level, biome, blockPos, topPos, blockState, topState))
                         melt(level, biome, blockPos, topPos, blockState, topState);
@@ -230,7 +230,13 @@ public class Logic {
         return SereneSeasonsHook.coldEnoughToSnowInSeason(biome, pos, Season.SubSeason.MID_WINTER);
     }
 
-    public static double getProcessChanceForBiome(Biome biome, BlockPos blockPos) {
-        return SeasonalLogic.getProcessChance(SereneSeasonsHook.isColdBiome(biome, blockPos));
+    public static double getProcessChanceForBiome(ServerLevel level, Biome biome, BlockPos blockPos) {
+        return DimensionManager.get(level).getSeasonalLogic().getProcessChance(SereneSeasonsHook.isColdBiome(biome, blockPos));
+    }
+
+    public static boolean isDimensionBlacklisted(Level level) {
+        if (SERENE_SEASONS)
+            return !SereneSeasonsHook.isDimensionWhitelisted(level);
+        return !level.dimension().location().toString().equals("minecraft:overworld");
     }
 }
