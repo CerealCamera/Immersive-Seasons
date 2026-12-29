@@ -14,12 +14,6 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 @EventBusSubscriber
 public class EventListener {
-    @SubscribeEvent
-    public static void onLevelLoad(LevelEvent.Load event) {
-        LevelAccessor level = event.getLevel();
-        if (level.isClientSide()) return;
-        ImmersiveSeasonsEvents.onLevelLoad((ServerLevel) level);
-    }
 
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {

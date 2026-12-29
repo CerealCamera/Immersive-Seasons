@@ -34,8 +34,8 @@ public class DimensionManager {
         dimensions.put(level.dimension(), this);
     }
 
-    public static DimensionManager get(ServerLevel level) {
-        return dimensions.get(level.dimension());
+    public static DimensionManager getOrCreate(ServerLevel level) {
+        return dimensions.getOrDefault(level.dimension(), new DimensionManager(level));
     }
 
     public static void replace(ServerLevel level, DimensionManager manager) {

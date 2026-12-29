@@ -30,7 +30,7 @@ public class SeasonalLogic {
         if (this.prevSeason == null) {
             this.prevSeason = currentSeason;
         } else if (currentSeason != this.prevSeason) {
-            DimensionManager.get(level).onSeasonChange(level, this.prevSeason, currentSeason);
+            DimensionManager.getOrCreate(level).onSeasonChange(level, this.prevSeason, currentSeason);
             this.prevSeason = currentSeason;
         }
     }

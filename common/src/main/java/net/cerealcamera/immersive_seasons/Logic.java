@@ -231,7 +231,7 @@ public class Logic {
     }
 
     public static double getProcessChanceForBiome(ServerLevel level, Biome biome, BlockPos blockPos) {
-        return DimensionManager.get(level).getSeasonalLogic().getProcessChance(SereneSeasonsHook.isColdBiome(biome, blockPos));
+        return DimensionManager.getOrCreate(level).getSeasonalLogic().getProcessChance(SereneSeasonsHook.isColdBiome(biome, blockPos));
     }
 
     public static boolean isDimensionBlacklisted(Level level) {

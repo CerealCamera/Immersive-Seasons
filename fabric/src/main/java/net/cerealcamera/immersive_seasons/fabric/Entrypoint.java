@@ -14,7 +14,6 @@ public class Entrypoint implements ModInitializer {
     public void onInitialize() {
         ImmersiveSeasons.init();
 
-        ServerWorldEvents.LOAD.register((_server, level) -> ImmersiveSeasonsEvents.onLevelLoad(level));
         ServerWorldEvents.UNLOAD.register((_server, level) -> ImmersiveSeasonsEvents.onLevelUnload(level));
         ServerChunkEvents.CHUNK_LOAD.register(ImmersiveSeasonsEvents::onChunkLoad);
         ServerChunkEvents.CHUNK_UNLOAD.register(ImmersiveSeasonsEvents::onChunkUnload);
