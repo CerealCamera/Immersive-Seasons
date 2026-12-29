@@ -31,7 +31,7 @@ The mod is not intended for use on its own. Whilst it will run by itself, it won
 Immersive Seasons includes the following commands:
 
 - `/is recalculate`: Adds the chunk you're standing in to the queue.
-- `/is recalculate all`: Adds all loaded chunks into the queue.
+- `/is recalculate all`: Adds all loaded chunks from the current dimension into the queue.
 - `/is forget`: Clears the queue.
 - `/is heightmaps`: Gives you information about the heightmap of the column you're standing in.
 - `/is reload`: Reloads the config.
