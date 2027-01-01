@@ -55,13 +55,13 @@ public class Command {
         BlockPos blockPos = Objects.requireNonNull(context.getSource().getPlayer()).blockPosition();
 
         ChunkPos pos = new ChunkPos(blockPos.getX(), blockPos.getZ());
-        Queue.add(pos, true);
+        DimensionManager.getOrCreate(context.getSource().getLevel()).queue.add(pos, true);
         sendResponse(context, String.format("Added chunk at %s %s to queue", pos.x(), pos.z()));
         return 1;
     }
 
     private static int forget(CommandContext<CommandSourceStack> context) {
-        Queue.clear();
+        DimensionManager.getOrCreate(context.getSource().getLevel()).queue.clear();
         sendResponse(context, "Cleared queue and forgot all chunks");
         return 1;
     }
@@ -88,7 +88,7 @@ public class Command {
     }
 
     private static int all(CommandContext<CommandSourceStack> context) {
-        Queue.addAll(context.getSource().getLevel());
+        DimensionManager.getOrCreate(context.getSource().getLevel()).addAll();
         sendResponse(context, "Added all chunks to queue");
         return 1;
     }

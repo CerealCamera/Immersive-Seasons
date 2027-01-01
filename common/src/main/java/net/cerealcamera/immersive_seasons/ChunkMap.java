@@ -8,33 +8,31 @@ import net.minecraft.world.level.ChunkPos;
 import java.util.ArrayList;
 
 public class ChunkMap {
-    private static final ArrayList<ChunkPos> loadedChunks = new ArrayList<>();
+    private final ArrayList<ChunkPos> loadedChunks = new ArrayList<>();
 
-    public static void init(ServerLevel level) {
-        if (!level.dimension().identifier().toString().equals("minecraft:overworld")) return;
-
-        ChunkMap.clear();
+    public ChunkMap(ServerLevel level) {
+        this.clear();
 
         ChunkMapAccessor chunkMap = (ChunkMapAccessor) level.getChunkSource().chunkMap;
         for (ChunkHolder chunk : chunkMap.is$getChunks().values()) {
-            ChunkMap.tryAdd(chunk.getPos());
+            this.tryAdd(chunk.getPos());
         }
     }
 
-    public static void tryAdd(ChunkPos chunkPos) {
-        if (!loadedChunks.contains(chunkPos))
-            loadedChunks.add(chunkPos);
+    public void tryAdd(ChunkPos chunkPos) {
+        if (!this.loadedChunks.contains(chunkPos))
+            this.loadedChunks.add(chunkPos);
     }
 
-    public static void remove(ChunkPos chunkPos) {
-        loadedChunks.remove(chunkPos);
+    public void remove(ChunkPos chunkPos) {
+        this.loadedChunks.remove(chunkPos);
     }
 
-    public static ArrayList<ChunkPos> getChunks() {
-        return loadedChunks;
+    public ArrayList<ChunkPos> getChunks() {
+        return this.loadedChunks;
     }
 
-    public static void clear() {
-        loadedChunks.clear();
+    public void clear() {
+        this.loadedChunks.clear();
     }
 }

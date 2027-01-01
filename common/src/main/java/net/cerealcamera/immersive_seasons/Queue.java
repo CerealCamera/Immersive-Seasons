@@ -1,77 +1,71 @@
 package net.cerealcamera.immersive_seasons;
 
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.ArrayList;
 
 public class Queue {
-    private static final boolean SERENE_SEASONS = ModHooks.sereneSeasonsLoaded();
 
     /** Queue for chunks to be processed in the current tick. */
-    private static final ArrayList<ChunkPos> currentTickChunks = new ArrayList<>();
+    private final ArrayList<ChunkPos> currentTickChunks = new ArrayList<>();
 
     /** Queue for chunks to be processed in the next tick. */
-    private static final ArrayList<ChunkPos> nextTickChunks = new ArrayList<>();
+    private final ArrayList<ChunkPos> nextTickChunks = new ArrayList<>();
+
+    public Queue(ChunkMap chunkMap) {
+        this.addAll(chunkMap);
+    }
 
     /** Adds a chunk to the queue if it isn't in it already. */
-    public static void tryAdd(ChunkPos chunkPos, boolean currentTick) {
-        if (!currentTickChunks.contains(chunkPos) && !nextTickChunks.contains(chunkPos)) {
-            add(chunkPos, currentTick);
+    public void tryAdd(ChunkPos chunkPos, boolean currentTick) {
+        if (!this.currentTickChunks.contains(chunkPos) && !this.nextTickChunks.contains(chunkPos)) {
+            this.add(chunkPos, currentTick);
         }
     }
 
     /** Immediately adds an entry to the queue. */
-    public static void add(ChunkPos chunkPos, boolean currentTick) {
-        if (currentTick) currentTickChunks.add(chunkPos);
-        else nextTickChunks.add(chunkPos);
+    public void add(ChunkPos chunkPos, boolean currentTick) {
+        if (currentTick) this.currentTickChunks.add(chunkPos);
+        else this.nextTickChunks.add(chunkPos);
     }
 
     /** Returns the size of the current-tick queue. */
-    public static int size() {
-        return currentTickChunks.size();
+    public int size() {
+        return this.currentTickChunks.size();
     }
 
     /** Returns true if the current-tick queue is empty. */
-    public static boolean isEmpty() {
-        return currentTickChunks.isEmpty();
+    public boolean isEmpty() {
+        return this.currentTickChunks.isEmpty();
     }
 
     /** Removes the element at the front of the current-tick queue and returns it. */
-    public static ChunkPos pop() {
-        return currentTickChunks.removeFirst();
+    public ChunkPos pop() {
+        return this.currentTickChunks.removeFirst();
     }
 
     /** Removes a specific chunk from the queue. */
-    public static void remove(ChunkPos chunkPos) {
-        currentTickChunks.remove(chunkPos);
-        nextTickChunks.remove(chunkPos);
+    public void remove(ChunkPos chunkPos) {
+        this.currentTickChunks.remove(chunkPos);
+        this.nextTickChunks.remove(chunkPos);
     }
 
     /** Shuffles items from the next-tick queue to the end of the current-tick queue. */
-    public static void shuffle() {
-        currentTickChunks.addAll(nextTickChunks);
-        nextTickChunks.clear();
+    public void shuffle() {
+        this.currentTickChunks.addAll(nextTickChunks);
+        this.nextTickChunks.clear();
     }
 
     /** Clears all items in both the current-tick and next-tick queues. */
-    public static void clear() {
-        currentTickChunks.clear();
-        nextTickChunks.clear();
+    public void clear() {
+        this.currentTickChunks.clear();
+        this.nextTickChunks.clear();
     }
 
     /** Adds all visible chunks to the queue. */
-    public static void addAll(ServerLevel level) {
-        if (!level.dimension().identifier().toString().equals("minecraft:overworld")) return;
-
-        Queue.clear();
-        if (SERENE_SEASONS) {
-            DeferredQueue.resetValues();
-            DeferredQueue.clear();
-        }
-
-        for (ChunkPos pos : ChunkMap.getChunks()) {
-            tryAdd(pos, false);
+    public void addAll(ChunkMap chunkMap) {
+        for (ChunkPos pos : chunkMap.getChunks()) {
+            this.tryAdd(pos, false);
         }
     }
 }

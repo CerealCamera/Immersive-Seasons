@@ -16,4 +16,6 @@ dependencies {
 
     compileOnly "maven.modrinth:snow:${project.snow_fabric}"
     compileOnly "maven.modrinth:mru:${project.mru_fabric}"
+
+    compileOnly "com.electronwill.night-config:core:3.6.0"
 }

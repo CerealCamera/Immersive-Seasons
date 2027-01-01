@@ -242,7 +242,13 @@ public class Logic {
         return SereneSeasonsHook.coldEnoughToSnowInSeason(level, biome, pos, Season.SubSeason.MID_WINTER);
     }
 
-    public static double getProcessChanceForBiome(Level level, Biome biome, BlockPos blockPos) {
-        return SeasonalLogic.getProcessChance(SereneSeasonsHook.isColdBiome(level, biome, blockPos));
+    public static double getProcessChanceForBiome(ServerLevel level, Biome biome, BlockPos blockPos) {
+        return DimensionManager.getOrCreate(level).getSeasonalLogic().getProcessChance(SereneSeasonsHook.isColdBiome(level, biome, blockPos));
+    }
+
+    public static boolean isDimensionBlacklisted(Level level) {
+        if (SERENE_SEASONS)
+            return !SereneSeasonsHook.isDimensionWhitelisted(level);
+        return !level.dimension().identifier().toString().equals("minecraft:overworld");
     }
 }
